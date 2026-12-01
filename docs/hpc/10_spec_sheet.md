@@ -19,9 +19,9 @@ The Torch cluster has 518 Intel "Xeon Platinum 8592+ 64C" CPUs, 120 NVIDIA B200 
 | Total | N/A | 45,248 | 944 | 335.5(TB) | NA | NA | NA |
 
 
-Torch was tested in June 2025 using the [LINPACK benchmark system](https://top500.org/project/linpack/), which is the basis for all HPC systems ranked on the Top500 list. It had a theoretical maximum performance of 12.25 PF/s thanks to its powerful GPU resources, of which LINPACK was able to use 10.79 PF/s, thus placing it at [#133 on the listed](https://top500.org/system/180363/).
+Torch was tested in June 2025 using the [LINPACK benchmark system](https://top500.org/project/linpack/), which is the basis for all HPC systems ranked on the Top500 list. It had a theoretical maximum performance of 12.25 PF/s thanks to its powerful GPU resources, of which LINPACK was able to use 10.79 PF/s, thus placing it at [#177 on the listed](https://top500.org/system/180363/).
 
- Torch was recently ranked [#40 on the Green 500 list](https://top500.org/lists/green500/list/2025/06/), a global list of the most energy efficient supercomputers in the world thanks to its advanced liquid cooling system.
+ Torch was recently ranked [#34 on the Nov 2026 Green 500 list](https://top500.org/system/180363/), a global list of the most energy efficient supercomputers in the world thanks to its advanced liquid cooling system.
 
 ## Torch Stakeholder Resources
 Many GPUs on Torch are owned by stakeholder groups who have priority access to the resources. The breakdown of these GPUs into stakeholder groups is as follows:
