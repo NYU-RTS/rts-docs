@@ -29,11 +29,11 @@ Many GPUs on Torch are owned by stakeholder groups who have priority access to t
 | Stakeholders | H200 | L40S | H100 | A100 | RTX Pro 6000 | B200 | Total |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Tandon SoE | 112 | | 60 | 60 | | 16 | 248 |
-| Courant (CS) | 88 | 52 | | | 8 | 96 | 244 |
+| Courant (CS) | 88 | 52 | | | 8 | 104 | 252 |
 | CDS | 24 | | | 24 | | | 48 |
 | Chemistry | | | | 56 | | | 56 |
 | CILVR | | | | 32 | | | 32 |
 | FAS | | | | | 16 | 8 | 24 |
 | Individual PIs | 24 | 12 | | | 24 | | 60 |
 | IT Public | 24 | 208 | | | | | 232 |
-| **Total** | **272** | **272** | **60** | **172** | **48** | **120** | **944** |
+| **Total** | **272** | **272** | **60** | **172** | **48** | **128** | **952** |
