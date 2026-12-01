@@ -41,6 +41,12 @@ exclude = [
   '^https://www\.nyu\.edu/',
   '^https://info\.gwdg\.de/',
 
+  # Block CI runners (403 from GitHub, fine from a browser)
+  '^https://www\.hpc-carpentry\.org/',
+
+  # Rate-limits CI runners (503 / 6h backoff)
+  '^https://www\.gutenberg\.org/',
+
   # Very slow to respond; times out intermittently
   '^https://www\.chiark\.greenend\.org\.uk/',
 ]

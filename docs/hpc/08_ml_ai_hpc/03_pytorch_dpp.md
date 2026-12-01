@@ -16,9 +16,9 @@ The more GPUs you request for a Slurm job, the longer the queue time will be. Le
 
 The single-program, multiple data (SPMD) paradigm is used. That is, the model is copied to each of the GPUs. The input data is divided between the GPUs evenly. After the gradients have been computed they are averaged across all the GPUs. This is done in a way that all replicas have numerically identical values for the average gradients. The weights are then updated and once again they are identical by construction. The process then repeats with new mini-batches sent to the GPUs.
 
-![ddp](https://www.telesens.co/wp-content/uploads/2019/04/img_5ca570946ee1c.png)
+![ddp](./static/pytorch_ddp.png)
 
-*Credit for the image above is [here](https://www.telesens.co/wp-content/uploads/2019/04/img_5ca570946ee1c.png).*
+*Credit for the image above is [here](https://web.archive.org/web/20260614193436/https://telesens.co/2019/04/04/distributed-data-parallel-training-using-pytorch-on-aws/).*
 
 If you would like more background then read through these PyTorch pages:
 
