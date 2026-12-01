@@ -1,22 +1,22 @@
 
 # Torch Spec Sheet
 
-The Torch cluster has 518 Intel "Xeon Platinum 8592+ 64C" CPUs, 120 NVIDIA B200 GPUs, 272 NVIDIA L40s GPUs, 272 NVIDIA H200 GPUs, 60 NVIDIA H100 GPUs, 172 NVIDIA A100 GPUs, 48 NVIDIA RTX Pro 6000 GPUs connected together via Infiniband NDR400 interconnect. Further details on each kind of node is provided in the table below
+The Torch cluster has 518 Intel "Xeon Platinum 8592+ 64C" CPUs, 128 NVIDIA B200 GPUs, 272 NVIDIA L40s GPUs, 272 NVIDIA H200 GPUs, 60 NVIDIA H100 GPUs, 172 NVIDIA A100 GPUs, and 48 NVIDIA RTX Pro 6000 GPUs connected together via Infiniband NDR400 interconnect. Further details on each kind of node is provided in the table below.
 
 ## Torch System Resources
 | Type | Nodes  | CPU Cores  | GPUs  | Memory (GB) | CPUs per Node | GPUs per Node | Memory per Node (GB) |
 |---|---|---|---|---|---|---|---|
 | Standard Memory | 186 | 23,808 | N/A | 95,232 | 128 | N/A | 512 |
-| Large memory | 9 | 1,024 | N/A | 24,576 | 128 | N/A | 3,072 |
+| Large memory | 8 | 1,024 | N/A | 24,576 | 128 | N/A | 3,072 |
 | H200 GPU | 34 | 4,352 | 272 | 69,632 | 128 | 8 | 2,048 |
 | L40S GPU | 68 | 8,704 | 272 | 34,816 | 128 | 4 | 512 |
-| B200 GPU | 16 | 1,920 | 120 | 46,080 | 128 | 8 | 3072 |
+| B200 GPU | 16 | 2,048 | 128 | 49,152 | 128 | 8 | 3,072 |
 | RTX Pro 6000 GPU | 6 | 768 | 48 | 9,216 | 128 | 8 | 1,536 |
 | H100 GPU | 15 | 1,440 | 60 | 23,040 | 96 | 4 | 1,536 |
 | A100 GPU | 9 | 576 | 36 | 4,608 | 64 | 4 |  512 |
-| A100 GPU | 34 | 2720 | 136 | 34,816 | 80 | 4 | 1,024 |
+| A100 GPU | 34 | 2,720 | 136 | 34,816 | 80 | 4 | 1,024 |
 | Data Transfer | 2 | 64 | N/A | 512 | 32 | N/A | 256 |
-| Total | N/A | 45,248 | 944 | 335.5(TB) | NA | NA | NA |
+| Total | 378 | 45,504 | 952 | 345,600 | NA | NA | NA |
 
 
 Torch was tested in June 2025 using the [LINPACK benchmark system](https://top500.org/project/linpack/), which is the basis for all HPC systems ranked on the Top500 list. It had a theoretical maximum performance of 12.25 PF/s thanks to its powerful GPU resources, of which LINPACK was able to use 10.79 PF/s, thus placing it at [#177 on the listed](https://top500.org/system/180363/).
