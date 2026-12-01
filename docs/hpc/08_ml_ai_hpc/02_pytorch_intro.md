@@ -323,9 +323,9 @@ Make sure you optimize the single GPU case before going to multiple GPUs by work
 
 One technique that was discussed in the [Princeton Performance Tuning Guide](https://pytorch.org/tutorials/recipes/recipes/tuning_guide.html) was using multiple CPU-cores to speed-up [ETL](https://en.wikipedia.org/wiki/Extract,_transform,_load). Let's put this into practice.
 
-![multiple_workers](https://www.telesens.co/wp-content/uploads/2019/04/img_5ca4eff975d80.png)
+![multiple_workers](./static/pytorch_multiple_workers.png)
 
-*Credit for image above is [here](https://www.telesens.co/2019/04/04/distributed-data-parallel-training-using-pytorch-on-aws/).*
+*Credit for image above is [here](https://web.archive.org/web/20260614193436/https://telesens.co/2019/04/04/distributed-data-parallel-training-using-pytorch-on-aws/).*
 
 In `mnist_classify.py`, change `num_workers` from 1 to 8. And then in `single_gpu.slurm` change `--cpus-per-task` from 1 to 8. Then run the script again and note the speed-up:
 
