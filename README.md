@@ -3,14 +3,14 @@
 Source for the NYU Research Technology Services (RTS) documentation site,
 published at [services.rt.nyu.edu](https://services.rt.nyu.edu/). It covers the Torch HPC cluster,
 cloud computing, generative AI services, and the Secure Research Data
-Environment (SRDE), plus an announcements blog and an interactive storage
+Environment (SRDE), and an interactive storage
 finder.
 
 The site is built with [Docusaurus 3](https://docusaurus.io/) (React +
 TypeScript, MDX content) and uses [`pnpm`](https://pnpm.io/) as its package
 manager.
 
-## Companion repo for examples
+## Companion Repo for Examples
 
 Please add any scripts/code snippets used in the docs to
 [rts-docs-examples](https://github.com/NYU-RTS/rts-docs-examples).
@@ -21,7 +21,7 @@ Please add any scripts/code snippets used in the docs to
     [`mise.toml`](./mise.toml); `pnpm` is also pinned in the `packageManager` field
     of `package.json`. CI reads the same files, so local builds match CI.
 
-### Installing Node and `pnpm` with `mise` (recommended)
+### Installing Node and `pnpm` with `mise` (Recommended)
 
 [`mise`](https://mise.jdx.dev) installs the exact tool versions pinned in
 `mise.toml`.
@@ -53,7 +53,7 @@ If you'd rather not use `mise` activation on Windows, prefix commands with
 [`mise` Windows docs](https://mise.jdx.dev/installing-mise.html) for shell
 activation options.
 
-### Alternative: any Node install + `corepack`
+### Alternative: Any Node Install + `corepack`
 
 If you already manage Node another way (`nvm`, `fnm`, the official installer,
 `winget install OpenJS.NodeJS`, ...), install Node 26.10 and let
@@ -66,7 +66,7 @@ corepack enable
 pnpm --version     # should print 12.4.1
 ```
 
-## Getting started
+## Getting Started
 
 ```sh
 git clone https://github.com/NYU-RTS/rts-docs.git
