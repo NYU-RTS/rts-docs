@@ -6,7 +6,7 @@
     {
       "label": "pnpm-serve",
       "type": "shell",
-      "command": "pixi run serve",
+      "command": "pnpm start",
       "problemMatcher": ["$eslint-compact"]
     }
   ]

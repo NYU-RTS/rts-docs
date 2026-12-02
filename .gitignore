@@ -1,10 +1,6 @@
 # agent memory
 .memsearch/*
 
-# pixi environments
-.pixi
-*.egg-info
-
 # Dependencies
 node_modules
 
