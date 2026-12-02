@@ -72,7 +72,7 @@ Jobs with low GPU utilization will be automatically canceled:
 | Node Pattern | GPU Type | Cancellation Criteria | Warning Criteria |
 | :----------- | :------- | :-------------------: | :--------------: |
 | ga*          | a100     | 50%                   | 70%              |
-| gb*.         | b200     |                       |                  |
+| gb*.         | b200     | 65%                   | 80%              |
 | gh0*         | h100     | 60%                   | 75%              |
 | gh1*         | h200     | 60%                   | 75%              |
 | gl*          | L40s     | 50%                   | 70%              |
