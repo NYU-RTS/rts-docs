@@ -68,8 +68,14 @@ Other useful scripts from `package.json`:
     before you push).
 4.  **Commit and push** your branch, then **open a pull request** against
     `main`. Explain what you changed and why, and link any related ticket.
-5.  **CI runs automatically** (see [CI checks](#ci-checks)). Address any
-    failures or review comments by pushing more commits to the same branch.
+5.  **CI runs** (see [CI checks](#ci-checks)). For PRs from a branch in this
+    repository, it starts automatically. For PRs from a **fork**, GitHub does
+    not run workflows until a maintainer approves them (the **Approve and run
+    workflows** button on the PR), so checks may show as waiting at first.
+    Run the checks locally beforehand (see
+    [Spelling, linting, and formatting](#spelling-linting-and-formatting)) and
+    ask a maintainer to approve the run. Address any failures or review comments
+    by pushing more commits to the same branch.
 6.  A member of the RTS team (the code owners in `.github/CODEOWNERS`) reviews
     and merges the PR. Once merged, the site redeploys automatically: the
     **Deploy** workflow builds the site and publishes `build/` to the
@@ -89,8 +95,9 @@ The workflow sets `PREVIEW_PATH=pr-preview/pr-<PR number>`, which
 that folder on the `gh-pages` branch. Production deploys leave the
 `pr-preview/` folder in place. A bot comments the link on your PR and updates
 the preview on every push. The preview is removed when the PR is closed. Previews need write access to the
-repository, so they may not be generated for PRs from forks. In that case a
-reviewer can check your changes locally.
+repository, and workflows on fork PRs only get a read-only token, so previews
+(and the review comments posted by `Vale`) are not generated for PRs from forks.
+In that case a reviewer can check your changes locally.
 
 ### Code and example scripts
 
