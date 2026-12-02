@@ -341,6 +341,7 @@ Files listed in `.remarkignore` are skipped.
 
 **Internal links and images** are checked by `pnpm build`. The site is
 configured to fail on any broken link, Markdown link, or image.
+
 **External links** are checked by [`lychee`](https://lychee.cli.rs/) using
 `lychee.toml`. To run it locally after installing it (for example
 `brew install lychee`):
