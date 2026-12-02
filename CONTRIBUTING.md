@@ -23,22 +23,22 @@ editor, and open a pull request.
 ## Set up your environment
 
 The site is built with [Docusaurus](https://docusaurus.io/) and needs
-**Node.js** and **pnpm**. `mise.toml` pins the versions (Node 26.10, pnpm
-12.4.1). CI reads its Node version from the same file, and the pnpm version
-is also set in the `packageManager` field of `package.json` (which corepack
+**Node.js** and **`pnpm`**. `mise.toml` pins the versions (Node 26.10, `pnpm`
+12.4.1). CI reads its Node version from the same file, and the `pnpm` version
+is also set in the `packageManager` field of `package.json` (which `corepack`
 uses). See [Prerequisites](README.md#prerequisites) in the README for full
-setup details, including mise on Windows and the corepack alternative. In
+setup details, including `mise` on Windows and the `corepack` alternative. In
 short:
 
-1.  **Install Node and pnpm.**
+1.  **Install Node and `pnpm`.**
     -   **Recommended (macOS, Linux, Windows):** install
-        [mise](https://mise.jdx.dev), then run `mise install` from the repository
-        root. mise reads `mise.toml` and installs the pinned Node and pnpm.
+        [`mise`](https://mise.jdx.dev), then run `mise install` from the repository
+        root. `mise` reads `mise.toml` and installs the pinned Node and `pnpm`.
     -   **Windows alternative:** install Node with `winget install OpenJS.NodeJS`
-        (or with [fnm](https://github.com/Schniz/fnm)), then run
-        `corepack enable` to get pnpm.
+        (or with [`fnm`](https://github.com/Schniz/fnm)), then run
+        `corepack enable` to get `pnpm`.
     -   **Fallback on any platform:** if you already have a recent Node, run
-        `corepack enable` and pnpm will be available.
+        `corepack enable` and `pnpm` will be available.
 2.  **Install dependencies:** `pnpm install`. This also installs a Git
     pre-commit hook (see [Pre-commit hook](#pre-commit-hook)).
 3.  **Start the development server:** `pnpm start`. Open the URL it prints
@@ -49,13 +49,13 @@ Other useful scripts from `package.json`:
 
 | Command          | What it does                                                                                  |
 | ---------------- | --------------------------------------------------------------------------------------------- |
-| `pnpm install`   | Installs dependencies and sets up the Husky pre-commit hook.                                  |
+| `pnpm install`   | Installs dependencies and sets up the `Husky` pre-commit hook.                                  |
 | `pnpm start`     | Development server with live reload.                                                          |
 | `pnpm build`     | Production build into `build/`. Fails on broken internal links or images, so run it before opening a PR. |
 | `pnpm serve`     | Serves the `build/` output locally, so you can preview exactly what will be deployed.        |
 | `pnpm clear`     | Clears the Docusaurus cache. Try this if the dev server behaves strangely.                   |
-| `pnpm format`    | Formats code and config files with Prettier. `pnpm format --check` only checks (what CI runs). |
-| `pnpm lint`      | Runs ESLint (`lint:js`) and Stylelint on `src/**/*.css` (`lint:css`).                         |
+| `pnpm format`    | Formats code and config files with `Prettier`. `pnpm format --check` only checks (what CI runs). |
+| `pnpm lint`      | Runs `ESLint` (`lint:js`) and `Stylelint` on `src/**/*.css` (`lint:css`).                         |
 | `pnpm typecheck` | Type-checks the TypeScript sources.                                                           |
 
 ## How to contribute
@@ -189,8 +189,8 @@ and crop out personal information such as NetIDs and email addresses.
 
 ## Style guide
 
-The only style rules that are enforced automatically are Vale's spelling,
-repetition, and heading title case checks, plus remark-lint's Markdown checks
+The only style rules that are enforced automatically are `Vale`'s spelling,
+repetition, and heading title case checks, plus `remark-lint`'s Markdown checks
 (see [below](#spelling-linting-and-formatting)). The remaining conventions
 below are **proposed**, based on what most existing pages already do. Follow
 them for new content, and fix older pages when you touch them.
@@ -200,7 +200,7 @@ them for new content, and fix older pages when you touch them.
 -   Write for researchers who are experts in their field but may be new to HPC,
     the command line, or cloud computing.
 -   Address the reader as "you" and use the active voice and present tense: "Run
-    `squeue` to see your jobs", not "Jobs can be seen by running squeue".
+    `squeue` to see your jobs", not "Jobs can be seen by running `squeue`".
 -   Be direct and concise. Lead with the task, then explain. Avoid jargon, or
     define it the first time you use it.
 -   Don't promise timelines or policies that may change. Link to the official
@@ -210,7 +210,7 @@ them for new content, and fix older pages when you touch them.
 
 -   Use exactly one `#` heading per page (it becomes the page title), then `##`,
     `###` in order without skipping levels.
--   Use **title case** (Chicago style). Vale checks this:
+-   Use **title case** (Chicago style). `Vale` checks this:
     `## How Do I Export a File?`. Product names keep their own capitalization
     (`rclone`, `rsync`, `HDF5`, `SLURM`).
 -   Keep headings short. Docusaurus uses them for the "On this page" table of
@@ -285,7 +285,7 @@ pages do.
     otherwise.
 -   Use **bold** for UI elements the reader clicks (**Submit**, **Edit this
     page**), not for emphasis in general.
--   Prettier does not format Markdown in this repo (see `.prettierignore`), so
+-   `Prettier` does not format Markdown in this repo (see `.prettierignore`), so
     keep the surrounding file's formatting style when you edit.
 
 ## Spelling, linting, and formatting
@@ -295,20 +295,20 @@ of these tools. Running them locally just gives faster feedback.
 
 ### Pre-commit hook
 
-`pnpm install` sets up a [Husky](https://typicode.github.io/husky/) pre-commit
-hook that runs [lint-staged](https://github.com/lint-staged/lint-staged) on the
+`pnpm install` sets up a [`Husky`](https://typicode.github.io/husky/) pre-commit
+hook that runs [`lint-staged`](https://github.com/lint-staged/lint-staged) on the
 files you are committing (configured in `lint-staged.config.mjs`):
 
--   ESLint with `--fix` on `*.js, *.jsx, *.ts, *.tsx`
--   Stylelint with `--fix` on `*.css, *.scss`
--   Prettier on everything else it supports (Markdown and MDX are excluded by
+-   `ESLint` with `--fix` on `*.js, *.jsx, *.ts, *.tsx`
+-   `Stylelint` with `--fix` on `*.css, *.scss`
+-   `Prettier` on everything else it supports (Markdown and MDX are excluded by
     `.prettierignore`)
 
 If the hook changes files, review the changes and commit them.
 
-### Typos (spell check)
+### `typos` (spell check)
 
-CI uses [typos](https://github.com/crate-ci/typos) on `docs/`. To run it
+CI uses [`typos`](https://github.com/crate-ci/typos) on `docs/`. To run it
 locally, install it (`brew install typos-cli`, `cargo install typos-cli`, or a
 binary from its releases page), then run:
 
@@ -327,12 +327,12 @@ namd = "namd"          # words: map the word to itself
 JsonSerDe = "JsonSerDe" # whole identifiers, such as CamelCase names
 ```
 
-### Vale (spelling, repetition, heading case)
+### `Vale` (spelling, repetition, heading case)
 
-[Vale](https://vale.sh/) checks `docs/` and `src/pages/` using `.vale.ini`, the
+[`Vale`](https://vale.sh/) checks `docs/` and `src/pages/` using `.vale.ini`, the
 built-in `Vale` style (spelling and repeated words), and a custom `TitleCase`
 rule for headings in `vale-styles/TitleCase/`. To run it locally,
-[install Vale](https://vale.sh/docs/install), then:
+[install `Vale`](https://vale.sh/docs/install), then:
 
 ```bash
 vale docs/ src/pages/
@@ -347,9 +347,9 @@ vale docs/ src/pages/
 -   For a heading word that should stay lowercase or uppercase, add it to the
     `exceptions` list in `vale-styles/TitleCase/TitleCase.yml`.
 
-### remark-lint (Markdown structure)
+### `remark-lint` (Markdown structure)
 
-CI runs [remark-lint](https://github.com/remarkjs/remark-lint) with the
+CI runs [`remark-lint`](https://github.com/remarkjs/remark-lint) with the
 `remark-preset-lint-recommended` preset, MDX support, and a check for undefined
 reference-style links (`[text][missing-ref]`). Common issues include
 inconsistent list markers, undefined references, and malformed MDX. To
@@ -368,7 +368,7 @@ Files listed in `.remarkignore` are skipped.
 
 -   **Internal links and images** are checked by `pnpm build`. The site is
     configured to fail on any broken link, Markdown link, or image.
--   **External links** are checked by [lychee](https://lychee.cli.rs/) using
+-   **External links** are checked by [`lychee`](https://lychee.cli.rs/) using
     `lychee.toml`. To run it locally after installing it (for example
     `brew install lychee`):
 
@@ -392,7 +392,7 @@ pnpm lint:js --fix  # auto-fix what ESLint can
 pnpm typecheck      # TypeScript
 ```
 
-Recommended VS Code extensions (Prettier, ESLint, Stylelint) are listed in
+Recommended VS Code extensions (`Prettier`, `ESLint`, `Stylelint`) are listed in
 `.vscode/extensions.json`. The repo also includes a `.harper-dictionary.txt`
 for the [Harper](https://writewithharper.com/) grammar checker if you use it
 in your editor.
@@ -402,22 +402,22 @@ in your editor.
 All workflows live in `.github/workflows/`. Every third-party action is pinned
 to a full commit SHA (see [Dependabot](#dependency-updates-dependabot)). The
 workflows that build the site take the Node version from `mise.toml` and the
-pnpm version from `packageManager` in `package.json`, so CI uses the same
+`pnpm` version from `packageManager` in `package.json`, so CI uses the same
 versions as your local setup.
 
 | Workflow (file)                                   | When it runs                                  | What it does and why                                                                                                                                                                 | If it fails                                                                                                                                         |
 | ------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Code Quality** (`code-quality.yml`)             | PRs to `main`, pushes to `main`               | Installs dependencies with pnpm, then runs `pnpm format --check` (Prettier) and `pnpm lint` (ESLint and Stylelint). Keeps the site code consistent.                                  | Run `pnpm format` and `pnpm lint` locally, fix the reported issues, and push.                                                                       |
-| **Spelling** (`spellcheck.yaml`)                  | Every PR                                      | Runs typos on Markdown and MDX in `docs/`. Catches common misspellings cheaply.                                                                                                      | Fix the typo, or allowlist the word in `_typos.toml`.                                                                                               |
-| **Vale Test** (`vale-test.yml`)                   | Every PR, or manually                         | Runs Vale 3.12 on `docs/` and `src/pages/` and posts review comments on the changed lines. Checks spelling, repeated words, and heading title case.                                   | Apply the suggestions, or add the word to `vale-styles/config/vocabularies/RTS/accept.txt`.                                                         |
-| **Remark-lint** (`lint.yaml`)                     | PRs to `main`                                 | Runs remark-lint through reviewdog and comments on Markdown problems. Fails on warnings. Uses `npm -g` on purpose, to keep the remark plugin versions compatible (see the comment in the file). | Fix the commented lines. Reproduce locally with the command in [remark-lint](#remark-lint-markdown-structure).                                      |
-| **Link checker** (`links.yaml`)                   | PRs to `main`, weekly (Monday), or manually   | Runs lychee on external links in `docs/` and `blog/`. Runs weekly because external links break even when nobody changes the docs. Internal links are covered by the build.            | Update or remove the dead link. If the site works in a browser but blocks CI, add it to `exclude` in `lychee.toml`. On the weekly run, open a PR with the fix. |
-| **Deploy PR previews** (`preview.yml`)            | PR opened, updated, reopened, or closed        | Builds the site with pnpm under `pr-preview/pr-<N>/` and publishes it to the `gh-pages` branch, so reviewers can see the rendered change. Removes the preview when the PR closes.      | Usually a build error: run `pnpm build` locally and fix broken links, images, or MDX syntax. For fork PRs, the deploy step may fail on permissions; a maintainer can handle it. |
-| **Deploy** (`deploy.yaml`)                        | Pushes to `main` (that is, merged PRs)        | Builds the production site with pnpm and publishes `build/` to the `gh-pages` branch, which serves [services.rt.nyu.edu](https://services.rt.nyu.edu/). Leaves PR previews in place.                       | Check the run log. It is almost always a build error that was not caught on the PR. Fix it in a new PR.                                             |
+| **Code Quality** (`code-quality.yml`)             | PRs to `main`, pushes to `main`               | Installs dependencies with `pnpm`, then runs `pnpm format --check` (`Prettier`) and `pnpm lint` (`ESLint` and `Stylelint`). Keeps the site code consistent.                                  | Run `pnpm format` and `pnpm lint` locally, fix the reported issues, and push.                                                                       |
+| **Spelling** (`spellcheck.yaml`)                  | Every PR                                      | Runs `typos` on Markdown and MDX in `docs/`. Catches common misspellings cheaply.                                                                                                      | Fix the typo, or allowlist the word in `_typos.toml`.                                                                                               |
+| **Vale Test** (`vale-test.yml`)                   | Every PR, or manually                         | Runs `Vale` 3.12 on `docs/` and `src/pages/` and posts review comments on the changed lines. Checks spelling, repeated words, and heading title case.                                   | Apply the suggestions, or add the word to `vale-styles/config/vocabularies/RTS/accept.txt`.                                                         |
+| **Remark-lint** (`lint.yaml`)                     | PRs to `main`                                 | Runs `remark-lint` through `reviewdog` and comments on Markdown problems. Fails on warnings. Uses `npm -g` on purpose, to keep the remark plugin versions compatible (see the comment in the file). | Fix the commented lines. Reproduce locally with the command in [`remark-lint`](#remark-lint-markdown-structure).                                      |
+| **Link checker** (`links.yaml`)                   | PRs to `main`, weekly (Monday), or manually   | Runs `lychee` on external links in `docs/` and `blog/`. Runs weekly because external links break even when nobody changes the docs. Internal links are covered by the build.            | Update or remove the dead link. If the site works in a browser but blocks CI, add it to `exclude` in `lychee.toml`. On the weekly run, open a PR with the fix. |
+| **Deploy PR previews** (`preview.yml`)            | PR opened, updated, reopened, or closed        | Builds the site with `pnpm` under `pr-preview/pr-<N>/` and publishes it to the `gh-pages` branch, so reviewers can see the rendered change. Removes the preview when the PR closes.      | Usually a build error: run `pnpm build` locally and fix broken links, images, or MDX syntax. For fork PRs, the deploy step may fail on permissions; a maintainer can handle it. |
+| **Deploy** (`deploy.yaml`)                        | Pushes to `main` (that is, merged PRs)        | Builds the production site with `pnpm` and publishes `build/` to the `gh-pages` branch, which serves [services.rt.nyu.edu](https://services.rt.nyu.edu/). Leaves PR previews in place.                       | Check the run log. It is almost always a build error that was not caught on the PR. Fix it in a new PR.                                             |
 | **Sync Storage Finder Data** (`storage-finder-sync.yml`) | Weekly (Saturday), or manually          | Regenerates `src/data/storage-finder` from the Storage Finder Google Sheet with `scripts/storage-finder-data-generator`, lints and formats the output, and commits any changes to `main`. | Maintainers only. See `scripts/storage-finder-data-generator/MAINTENANCE.md` and `src/pages/storage-finder/README.md`. Usually a sheet or data format problem. |
 
 Contributors don't need to do anything for the preview, deploy, or sync
-workflows. Focus on getting Code Quality, Spelling, Vale, Remark-lint, and the
+workflows. Focus on getting Code Quality, Spelling, `Vale`, `Remark-lint`, and the
 Link checker green.
 
 ## Dependency updates (Dependabot)

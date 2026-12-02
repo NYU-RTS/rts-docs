@@ -7,7 +7,7 @@ Environment (SRDE), plus an announcements blog and an interactive storage
 finder.
 
 The site is built with [Docusaurus 3](https://docusaurus.io/) (React +
-TypeScript, MDX content) and uses [pnpm](https://pnpm.io/) as its package
+TypeScript, MDX content) and uses [`pnpm`](https://pnpm.io/) as its package
 manager.
 
 ## Companion repo for examples
@@ -17,13 +17,13 @@ Please add any scripts/code snippets used in the docs to
 
 ## Prerequisites
 
--   **Node.js 26.10** and **pnpm 12.4.1**. Both versions are pinned in
-    [`mise.toml`](./mise.toml); pnpm is also pinned in the `packageManager` field
+-   **Node.js 26.10** and **`pnpm` 12.4.1**. Both versions are pinned in
+    [`mise.toml`](./mise.toml); `pnpm` is also pinned in the `packageManager` field
     of `package.json`. CI reads the same files, so local builds match CI.
 
-### Installing Node and pnpm with mise (recommended)
+### Installing Node and `pnpm` with `mise` (recommended)
 
-[mise](https://mise.jdx.dev) installs the exact tool versions pinned in
+[`mise`](https://mise.jdx.dev) installs the exact tool versions pinned in
 `mise.toml`.
 
 macOS / Linux:
@@ -39,7 +39,7 @@ mise trust      # allow this repo's mise.toml
 mise install    # installs the pinned Node and pnpm
 ```
 
-Windows (PowerShell): mise also runs natively on Windows.
+Windows (`PowerShell`): `mise` also runs natively on Windows.
 
 ```powershell
 winget install jdx.mise
@@ -48,16 +48,16 @@ mise trust
 mise install
 ```
 
-If you'd rather not use mise activation on Windows, prefix commands with
+If you'd rather not use `mise` activation on Windows, prefix commands with
 `mise exec --`, e.g. `mise exec -- pnpm install`. See the
-[mise Windows docs](https://mise.jdx.dev/installing-mise.html) for shell
+[`mise` Windows docs](https://mise.jdx.dev/installing-mise.html) for shell
 activation options.
 
-### Alternative: any Node install + corepack
+### Alternative: any Node install + `corepack`
 
-If you already manage Node another way (nvm, fnm, the official installer,
+If you already manage Node another way (`nvm`, `fnm`, the official installer,
 `winget install OpenJS.NodeJS`, ...), install Node 26.10 and let
-[corepack](https://nodejs.org/api/corepack.html) provide the pnpm version from
+[`corepack`](https://nodejs.org/api/corepack.html) provide the `pnpm` version from
 `packageManager`:
 
 ```sh
