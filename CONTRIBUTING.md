@@ -339,19 +339,19 @@ Files listed in `.remarkignore` are skipped.
 
 ### Link Checking
 
--   **Internal links and images** are checked by `pnpm build`. The site is
-    configured to fail on any broken link, Markdown link, or image.
--   **External links** are checked by [`lychee`](https://lychee.cli.rs/) using
-    `lychee.toml`. To run it locally after installing it (for example
-    `brew install lychee`):
+**Internal links and images** are checked by `pnpm build`. The site is
+configured to fail on any broken link, Markdown link, or image.
+**External links** are checked by [`lychee`](https://lychee.cli.rs/) using
+`lychee.toml`. To run it locally after installing it (for example
+`brew install lychee`):
 
-    ```bash
-    lychee './docs/**/*.md' './docs/**/*.mdx' './blog/**/*.md' './blog/**/*.mdx'
-    ```
+```bash
+lychee './docs/**/*.md' './docs/**/*.mdx' './blog/**/*.md' './blog/**/*.mdx'
+```
 
-    If a site works in a browser but always fails from CI (VPN-only, login
-    required, bot protection), add a regex for it to the `exclude` list in
-    `lychee.toml`, with a comment explaining why.
+If a site works in a browser but always fails from CI (VPN-only, login
+required, bot protection), add a regex for it to the `exclude` list in
+`lychee.toml`, with a comment explaining why.
 
 ### Code Formatting and Linting
 
