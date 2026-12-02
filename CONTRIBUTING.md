@@ -394,32 +394,6 @@ Contributors don't need to do anything for the preview, deploy, or sync
 workflows. Focus on getting Code Quality, Spelling, `Vale`, `Remark-lint`, and the
 Link checker green.
 
-## Dependency Updates (Dependabot)
-
-`.github/dependabot.yml` configures Dependabot to open pull requests that
-update:
-
--   **GitHub Actions** used by the workflows, and
--   **npm packages** in `package.json` and `pnpm-lock.yaml`.
-
-Dependabot checks on the 2nd and 16th of each month. It uses an **8-day
-cooldown**: it only proposes a release once it has been public for at least 8
-days. Most malicious package releases are found and pulled within a few days,
-so waiting avoids installing a compromised version before anyone notices.
-
-The workflows reference actions by **full commit SHA** with the version in a
-comment, for example:
-
-```yaml
-uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-```
-
-A tag such as `v7` can be moved to point at different code, including by an
-attacker who compromises the action's repository. A commit SHA can't be
-changed, so the workflow always runs exactly the code that was reviewed.
-Dependabot understands this format and updates both the SHA and the version
-comment.
-
 **When you add or change a workflow**, pin every action the same way: look up
 the commit SHA for the release tag on the action's GitHub releases page, and
 add the version as a comment.
