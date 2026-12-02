@@ -1,7 +1,7 @@
 # Research Technology Services @ NYU
 
 Source for the NYU Research Technology Services (RTS) documentation site,
-published at <https://services.rt.nyu.edu/>. It covers the Torch HPC cluster,
+published at [services.rt.nyu.edu](https://services.rt.nyu.edu/). It covers the Torch HPC cluster,
 cloud computing, generative AI services, and the Secure Research Data
 Environment (SRDE), plus an announcements blog and an interactive storage
 finder.
@@ -17,9 +17,9 @@ Please add any scripts/code snippets used in the docs to
 
 ## Prerequisites
 
-- **Node.js 26.10** and **pnpm 12.4.1**. Both versions are pinned in
-  [`mise.toml`](./mise.toml); pnpm is also pinned in the `packageManager` field
-  of `package.json`. CI reads the same files, so local builds match CI.
+-   **Node.js 26.10** and **pnpm 12.4.1**. Both versions are pinned in
+    [`mise.toml`](./mise.toml); pnpm is also pinned in the `packageManager` field
+    of `package.json`. CI reads the same files, so local builds match CI.
 
 ### Installing Node and pnpm with mise (recommended)
 

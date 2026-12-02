@@ -1,7 +1,7 @@
 # Contributing to the RTS documentation
 
 Thanks for helping improve the NYU Research Technology Services (RTS)
-documentation at <https://services.rt.nyu.edu/>. Corrections, clarifications,
+documentation at [services.rt.nyu.edu](https://services.rt.nyu.edu/). Corrections, clarifications,
 new guides, and announcement posts are all welcome. You don't need to be a web
 developer: most changes involve editing Markdown files.
 
@@ -11,14 +11,14 @@ editor, and open a pull request.
 
 ## Contents
 
-- [Set up your environment](#set-up-your-environment)
-- [How to contribute](#how-to-contribute)
-- [Adding or editing a page](#adding-or-editing-a-page)
-- [Style guide](#style-guide)
-- [Spelling, linting, and formatting](#spelling-linting-and-formatting)
-- [CI checks](#ci-checks)
-- [Dependency updates (Dependabot)](#dependency-updates-dependabot)
-- [Getting help](#getting-help)
+-   [Set up your environment](#set-up-your-environment)
+-   [How to contribute](#how-to-contribute)
+-   [Adding or editing a page](#adding-or-editing-a-page)
+-   [Style guide](#style-guide)
+-   [Spelling, linting, and formatting](#spelling-linting-and-formatting)
+-   [CI checks](#ci-checks)
+-   [Dependency updates (Dependabot)](#dependency-updates-dependabot)
+-   [Getting help](#getting-help)
 
 ## Set up your environment
 
@@ -30,20 +30,20 @@ uses). See [Prerequisites](README.md#prerequisites) in the README for full
 setup details, including mise on Windows and the corepack alternative. In
 short:
 
-1. **Install Node and pnpm.**
-   - **Recommended (macOS, Linux, Windows):** install
-     [mise](https://mise.jdx.dev), then run `mise install` from the repository
-     root. mise reads `mise.toml` and installs the pinned Node and pnpm.
-   - **Windows alternative:** install Node with `winget install OpenJS.NodeJS`
-     (or with [fnm](https://github.com/Schniz/fnm)), then run
-     `corepack enable` to get pnpm.
-   - **Fallback on any platform:** if you already have a recent Node, run
-     `corepack enable` and pnpm will be available.
-2. **Install dependencies:** `pnpm install`. This also installs a Git
-   pre-commit hook (see [Pre-commit hook](#pre-commit-hook)).
-3. **Start the development server:** `pnpm start`. Open the URL it prints
-   (usually <http://localhost:3000/>). Pages reload automatically when you save
-   a file.
+1.  **Install Node and pnpm.**
+    -   **Recommended (macOS, Linux, Windows):** install
+        [mise](https://mise.jdx.dev), then run `mise install` from the repository
+        root. mise reads `mise.toml` and installs the pinned Node and pnpm.
+    -   **Windows alternative:** install Node with `winget install OpenJS.NodeJS`
+        (or with [fnm](https://github.com/Schniz/fnm)), then run
+        `corepack enable` to get pnpm.
+    -   **Fallback on any platform:** if you already have a recent Node, run
+        `corepack enable` and pnpm will be available.
+2.  **Install dependencies:** `pnpm install`. This also installs a Git
+    pre-commit hook (see [Pre-commit hook](#pre-commit-hook)).
+3.  **Start the development server:** `pnpm start`. Open the URL it prints
+    (usually [localhost:3000](http://localhost:3000/)). Pages reload automatically when you save
+    a file.
 
 Other useful scripts from `package.json`:
 
@@ -60,20 +60,20 @@ Other useful scripts from `package.json`:
 
 ## How to contribute
 
-1. **Fork** the repository on GitHub, or create a branch if you have write
-   access to `NYU-RTS/rts-docs`.
-2. **Create a branch** with a descriptive name, for example
-   `git switch -c hpc-fix-sbatch-example`.
-3. **Make your changes** and check them with `pnpm start` (and `pnpm build`
-   before you push).
-4. **Commit and push** your branch, then **open a pull request** against
-   `main`. Explain what you changed and why, and link any related ticket.
-5. **CI runs automatically** (see [CI checks](#ci-checks)). Address any
-   failures or review comments by pushing more commits to the same branch.
-6. A member of the RTS team (the code owners in `.github/CODEOWNERS`) reviews
-   and merges the PR. Once merged, the site redeploys automatically: the
-   **Deploy** workflow builds the site and publishes `build/` to the
-   `gh-pages` branch, which serves <https://services.rt.nyu.edu/>.
+1.  **Fork** the repository on GitHub, or create a branch if you have write
+    access to `NYU-RTS/rts-docs`.
+2.  **Create a branch** with a descriptive name, for example
+    `git switch -c hpc-fix-sbatch-example`.
+3.  **Make your changes** and check them with `pnpm start` (and `pnpm build`
+    before you push).
+4.  **Commit and push** your branch, then **open a pull request** against
+    `main`. Explain what you changed and why, and link any related ticket.
+5.  **CI runs automatically** (see [CI checks](#ci-checks)). Address any
+    failures or review comments by pushing more commits to the same branch.
+6.  A member of the RTS team (the code owners in `.github/CODEOWNERS`) reviews
+    and merges the PR. Once merged, the site redeploys automatically: the
+    **Deploy** workflow builds the site and publishes `build/` to the
+    `gh-pages` branch, which serves [services.rt.nyu.edu](https://services.rt.nyu.edu/).
 
 ### PR previews
 
@@ -124,22 +124,22 @@ Link to them from the docs rather than adding large files here.
 You normally don't need to touch `sidebars.ts`. Each sidebar is generated from
 the folder structure:
 
-- **Ordering** comes from a numeric prefix on files and folders, for example
-  `05_submitting_jobs/01_slurm_submitting_jobs.md`. Docusaurus strips the
-  prefix from the URL and sidebar label. To insert a page, pick the next
-  number, or renumber neighbours if you need it in between.
-- **Category labels** come from a `_category_.json` file in each folder:
+-   **Ordering** comes from a numeric prefix on files and folders, for example
+    `05_submitting_jobs/01_slurm_submitting_jobs.md`. Docusaurus strips the
+    prefix from the URL and sidebar label. To insert a page, pick the next
+    number, or renumber neighbours if you need it in between.
+-   **Category labels** come from a `_category_.json` file in each folder:
 
-  ```json
-  {
-    "label": "Tutorial: Apptainer on Torch"
-  }
-  ```
+    ```json
+    {
+      "label": "Tutorial: Apptainer on Torch"
+    }
+    ```
 
-- **Page titles** come from the first `# Heading` in the file. Existing docs
-  don't use frontmatter, so you don't need it for a normal page. Add
-  Docusaurus frontmatter (such as `sidebar_label` or `slug`) only when you
-  have a specific reason.
+-   **Page titles** come from the first `# Heading` in the file. Existing docs
+    don't use frontmatter, so you don't need it for a normal page. Add
+    Docusaurus frontmatter (such as `sidebar_label` or `slug`) only when you
+    have a specific reason.
 
 ### `.md` or `.mdx`?
 
@@ -173,19 +173,19 @@ and crop out personal information such as NetIDs and email addresses.
 
 ### Links
 
-- **Between docs pages:** use a relative path to the source file, including the
-  extension. Docusaurus turns it into the correct URL, and the build fails if
-  the target doesn't exist:
+-   **Between docs pages:** use a relative path to the source file, including the
+    extension. Docusaurus turns it into the correct URL, and the build fails if
+    the target doesn't exist:
 
-  ```md
-  See [Slurm Accounts](./03_Slurm_Accounts/01_intro_slurm_accounts.mdx).
-  See [SSH configuration](../02_connecting_to_hpc/01_connecting_to_hpc.mdx#configuring-your-ssh-client).
-  ```
+    ```md
+    See [Slurm Accounts](./03_Slurm_Accounts/01_intro_slurm_accounts.mdx).
+    See [SSH configuration](../02_connecting_to_hpc/01_connecting_to_hpc.mdx#configuring-your-ssh-client).
+    ```
 
-- **External sites:** use full `https://` URLs with descriptive link text
-  (not "click here"). External links are checked weekly by the link checker.
-- **Email:** `[hpc@nyu.edu](mailto:hpc@nyu.edu)`. Make sure the text and the
-  `mailto:` target match.
+-   **External sites:** use full `https://` URLs with descriptive link text
+    (not "click here"). External links are checked weekly by the link checker.
+-   **Email:** `[hpc@nyu.edu](mailto:hpc@nyu.edu)`. Make sure the text and the
+    `mailto:` target match.
 
 ## Style guide
 
@@ -197,53 +197,53 @@ them for new content, and fix older pages when you touch them.
 
 ### Audience and tone
 
-- Write for researchers who are experts in their field but may be new to HPC,
-  the command line, or cloud computing.
-- Address the reader as "you" and use the active voice and present tense: "Run
-  `squeue` to see your jobs", not "Jobs can be seen by running squeue".
-- Be direct and concise. Lead with the task, then explain. Avoid jargon, or
-  define it the first time you use it.
-- Don't promise timelines or policies that may change. Link to the official
-  policy page instead.
+-   Write for researchers who are experts in their field but may be new to HPC,
+    the command line, or cloud computing.
+-   Address the reader as "you" and use the active voice and present tense: "Run
+    `squeue` to see your jobs", not "Jobs can be seen by running squeue".
+-   Be direct and concise. Lead with the task, then explain. Avoid jargon, or
+    define it the first time you use it.
+-   Don't promise timelines or policies that may change. Link to the official
+    policy page instead.
 
 ### Headings
 
-- Use exactly one `#` heading per page (it becomes the page title), then `##`,
-  `###` in order without skipping levels.
-- Use **title case** (Chicago style). Vale checks this:
-  `## How Do I Export a File?`. Product names keep their own capitalization
-  (`rclone`, `rsync`, `HDF5`, `SLURM`).
-- Keep headings short. Docusaurus uses them for the "On this page" table of
-  contents and for link anchors, so renaming a heading can break `#anchor`
-  links elsewhere.
+-   Use exactly one `#` heading per page (it becomes the page title), then `##`,
+    `###` in order without skipping levels.
+-   Use **title case** (Chicago style). Vale checks this:
+    `## How Do I Export a File?`. Product names keep their own capitalization
+    (`rclone`, `rsync`, `HDF5`, `SLURM`).
+-   Keep headings short. Docusaurus uses them for the "On this page" table of
+    contents and for link anchors, so renaming a heading can break `#anchor`
+    links elsewhere.
 
 ### Names and terminology (proposed)
 
-- **Clusters and services:** "Torch" (the current NYU HPC cluster), "the Torch
-  cluster", "NYU HPC", "Pythia", "SRDE", "Open OnDemand (OOD)". Refer to
-  retired systems (such as Greene) only in a historical context.
-- **Slurm:** write "Slurm" in prose. Write commands in code style: `sbatch`,
-  `squeue`, `srun`.
-- **Placeholders:** use `<NetID>` for the user's NetID (for example
-  `ssh <NetID>@login.torch.hpc.nyu.edu`), and angle-bracket placeholders in
-  general (`<project-id>`). Say what to replace them with.
-- **Paths, commands, file names, module names, and environment variables** go
-  in inline code: `/scratch/<NetID>`, `module load`, `$HOME`.
-- Spell out an acronym on first use on a page, for example
-  "Secure Research Data Environment (SRDE)".
+-   **Clusters and services:** "Torch" (the current NYU HPC cluster), "the Torch
+    cluster", "NYU HPC", "Pythia", "SRDE", "Open OnDemand (OOD)". Refer to
+    retired systems (such as Greene) only in a historical context.
+-   **Slurm:** write "Slurm" in prose. Write commands in code style: `sbatch`,
+    `squeue`, `srun`.
+-   **Placeholders:** use `<NetID>` for the user's NetID (for example
+    `ssh <NetID>@login.torch.hpc.nyu.edu`), and angle-bracket placeholders in
+    general (`<project-id>`). Say what to replace them with.
+-   **Paths, commands, file names, module names, and environment variables** go
+    in inline code: `/scratch/<NetID>`, `module load`, `$HOME`.
+-   Spell out an acronym on first use on a page, for example
+    "Secure Research Data Environment (SRDE)".
 
 ### Code blocks
 
-- Always give a language for syntax highlighting: `bash` for shell commands,
-  then `python`, `r`, `json`, `text`, and so on. Prefer `bash` over `sh`
-  for consistency (proposed; both exist today).
-- Show commands without a leading `$` so readers can copy and paste them. When
-  you need to show output, put it in a separate `text` block, or show the
-  prompt (for example `[NetID@torch-login-... ~]$`) so it is clear what is
-  typed and what is output.
-- Keep examples runnable and minimal. Put full scripts in
-  [rts-docs-examples](https://github.com/NYU-RTS/rts-docs-examples).
-- Use ```` ```mermaid ```` for diagrams. Mermaid is enabled in the site config.
+-   Always give a language for syntax highlighting: `bash` for shell commands,
+    then `python`, `r`, `json`, `text`, and so on. Prefer `bash` over `sh`
+    for consistency (proposed; both exist today).
+-   Show commands without a leading `$` so readers can copy and paste them. When
+    you need to show output, put it in a separate `text` block, or show the
+    prompt (for example `[NetID@torch-login-... ~]$`) so it is clear what is
+    typed and what is output.
+-   Keep examples runnable and minimal. Put full scripts in
+    [rts-docs-examples](https://github.com/NYU-RTS/rts-docs-examples).
+-   Use ```` ```mermaid ```` for diagrams. Mermaid is enabled in the site config.
 
 ### Admonitions (callouts)
 
@@ -273,20 +273,20 @@ pages do.
 
 ### File and folder names (proposed)
 
-- Use a two-digit numeric prefix and lowercase words separated by underscores:
-  `03_storage/04_research_project_space.mdx`.
-- Avoid spaces and, for new files, capital letters. Some older folders such as
-  `03_Slurm_Accounts` predate this. Don't rename existing files without a
-  reason, because that changes their URLs.
+-   Use a two-digit numeric prefix and lowercase words separated by underscores:
+    `03_storage/04_research_project_space.mdx`.
+-   Avoid spaces and, for new files, capital letters. Some older folders such as
+    `03_Slurm_Accounts` predate this. Don't rename existing files without a
+    reason, because that changes their URLs.
 
 ### Lists, tables, and formatting
 
-- Use numbered lists for steps that must be done in order, and bullets
-  otherwise.
-- Use **bold** for UI elements the reader clicks (**Submit**, **Edit this
-  page**), not for emphasis in general.
-- Prettier does not format Markdown in this repo (see `.prettierignore`), so
-  keep the surrounding file's formatting style when you edit.
+-   Use numbered lists for steps that must be done in order, and bullets
+    otherwise.
+-   Use **bold** for UI elements the reader clicks (**Submit**, **Edit this
+    page**), not for emphasis in general.
+-   Prettier does not format Markdown in this repo (see `.prettierignore`), so
+    keep the surrounding file's formatting style when you edit.
 
 ## Spelling, linting, and formatting
 
@@ -299,10 +299,10 @@ of these tools. Running them locally just gives faster feedback.
 hook that runs [lint-staged](https://github.com/lint-staged/lint-staged) on the
 files you are committing (configured in `lint-staged.config.mjs`):
 
-- ESLint with `--fix` on `*.js, *.jsx, *.ts, *.tsx`
-- Stylelint with `--fix` on `*.css, *.scss`
-- Prettier on everything else it supports (Markdown and MDX are excluded by
-  `.prettierignore`)
+-   ESLint with `--fix` on `*.js, *.jsx, *.ts, *.tsx`
+-   Stylelint with `--fix` on `*.css, *.scss`
+-   Prettier on everything else it supports (Markdown and MDX are excluded by
+    `.prettierignore`)
 
 If the hook changes files, review the changes and commit them.
 
@@ -340,12 +340,12 @@ vale docs/ src/pages/
 
 **False positives:**
 
-- For an unknown word (tool names, commands, jargon), add it on its own line to
-  `vale-styles/config/vocabularies/RTS/accept.txt`. Entries are
-  case-sensitive, so add each capitalization you need (`Autoscaling` and
-  `autoscaling`).
-- For a heading word that should stay lowercase or uppercase, add it to the
-  `exceptions` list in `vale-styles/TitleCase/TitleCase.yml`.
+-   For an unknown word (tool names, commands, jargon), add it on its own line to
+    `vale-styles/config/vocabularies/RTS/accept.txt`. Entries are
+    case-sensitive, so add each capitalization you need (`Autoscaling` and
+    `autoscaling`).
+-   For a heading word that should stay lowercase or uppercase, add it to the
+    `exceptions` list in `vale-styles/TitleCase/TitleCase.yml`.
 
 ### remark-lint (Markdown structure)
 
@@ -366,19 +366,19 @@ Files listed in `.remarkignore` are skipped.
 
 ### Link checking
 
-- **Internal links and images** are checked by `pnpm build`. The site is
-  configured to fail on any broken link, Markdown link, or image.
-- **External links** are checked by [lychee](https://lychee.cli.rs/) using
-  `lychee.toml`. To run it locally after installing it (for example
-  `brew install lychee`):
+-   **Internal links and images** are checked by `pnpm build`. The site is
+    configured to fail on any broken link, Markdown link, or image.
+-   **External links** are checked by [lychee](https://lychee.cli.rs/) using
+    `lychee.toml`. To run it locally after installing it (for example
+    `brew install lychee`):
 
-  ```bash
-  lychee './docs/**/*.md' './docs/**/*.mdx' './blog/**/*.md' './blog/**/*.mdx'
-  ```
+    ```bash
+    lychee './docs/**/*.md' './docs/**/*.mdx' './blog/**/*.md' './blog/**/*.mdx'
+    ```
 
-  If a site works in a browser but always fails from CI (VPN-only, login
-  required, bot protection), add a regex for it to the `exclude` list in
-  `lychee.toml`, with a comment explaining why.
+    If a site works in a browser but always fails from CI (VPN-only, login
+    required, bot protection), add a regex for it to the `exclude` list in
+    `lychee.toml`, with a comment explaining why.
 
 ### Code formatting and linting
 
@@ -413,7 +413,7 @@ versions as your local setup.
 | **Remark-lint** (`lint.yaml`)                     | PRs to `main`                                 | Runs remark-lint through reviewdog and comments on Markdown problems. Fails on warnings. Uses `npm -g` on purpose, to keep the remark plugin versions compatible (see the comment in the file). | Fix the commented lines. Reproduce locally with the command in [remark-lint](#remark-lint-markdown-structure).                                      |
 | **Link checker** (`links.yaml`)                   | PRs to `main`, weekly (Monday), or manually   | Runs lychee on external links in `docs/` and `blog/`. Runs weekly because external links break even when nobody changes the docs. Internal links are covered by the build.            | Update or remove the dead link. If the site works in a browser but blocks CI, add it to `exclude` in `lychee.toml`. On the weekly run, open a PR with the fix. |
 | **Deploy PR previews** (`preview.yml`)            | PR opened, updated, reopened, or closed        | Builds the site with pnpm under `pr-preview/pr-<N>/` and publishes it to the `gh-pages` branch, so reviewers can see the rendered change. Removes the preview when the PR closes.      | Usually a build error: run `pnpm build` locally and fix broken links, images, or MDX syntax. For fork PRs, the deploy step may fail on permissions; a maintainer can handle it. |
-| **Deploy** (`deploy.yaml`)                        | Pushes to `main` (that is, merged PRs)        | Builds the production site with pnpm and publishes `build/` to the `gh-pages` branch, which serves <https://services.rt.nyu.edu/>. Leaves PR previews in place.                       | Check the run log. It is almost always a build error that was not caught on the PR. Fix it in a new PR.                                             |
+| **Deploy** (`deploy.yaml`)                        | Pushes to `main` (that is, merged PRs)        | Builds the production site with pnpm and publishes `build/` to the `gh-pages` branch, which serves [services.rt.nyu.edu](https://services.rt.nyu.edu/). Leaves PR previews in place.                       | Check the run log. It is almost always a build error that was not caught on the PR. Fix it in a new PR.                                             |
 | **Sync Storage Finder Data** (`storage-finder-sync.yml`) | Weekly (Saturday), or manually          | Regenerates `src/data/storage-finder` from the Storage Finder Google Sheet with `scripts/storage-finder-data-generator`, lints and formats the output, and commits any changes to `main`. | Maintainers only. See `scripts/storage-finder-data-generator/MAINTENANCE.md` and `src/pages/storage-finder/README.md`. Usually a sheet or data format problem. |
 
 Contributors don't need to do anything for the preview, deploy, or sync
@@ -425,8 +425,8 @@ Link checker green.
 `.github/dependabot.yml` configures Dependabot to open pull requests that
 update:
 
-- **GitHub Actions** used by the workflows, and
-- **npm packages** in `package.json` and `pnpm-lock.yaml`.
+-   **GitHub Actions** used by the workflows, and
+-   **npm packages** in `package.json` and `pnpm-lock.yaml`.
 
 Dependabot checks on the 2nd and 16th of each month. It uses an **8-day
 cooldown**: it only proposes a release once it has been public for at least 8
@@ -455,11 +455,11 @@ before merging.
 
 ## Getting help
 
-- **Questions about these docs or a contribution:** open an
-  [issue](https://github.com/NYU-RTS/rts-docs/issues) or ask in your pull
-  request.
-- **Help with NYU HPC services themselves** (accounts, jobs, software): email
-  [hpc@nyu.edu](mailto:hpc@nyu.edu), or see the support page in the HPC docs.
-  Don't report account-specific problems in public GitHub issues.
-- Be respectful and constructive in issues, pull requests, and reviews. Assume
-  good intent, and keep feedback focused on the content.
+-   **Questions about these docs or a contribution:** open an
+    [issue](https://github.com/NYU-RTS/rts-docs/issues) or ask in your pull
+    request.
+-   **Help with NYU HPC services themselves** (accounts, jobs, software): email
+    [hpc@nyu.edu](mailto:hpc@nyu.edu), or see the support page in the HPC docs.
+    Don't report account-specific problems in public GitHub issues.
+-   Be respectful and constructive in issues, pull requests, and reviews. Assume
+    good intent, and keep feedback focused on the content.
