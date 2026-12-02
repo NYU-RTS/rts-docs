@@ -107,6 +107,10 @@ Link to them from the docs rather than adding large files here.
 
 ## Adding or editing a page
 
+> **Optional:** if you're new to Docusaurus, the official
+> [interactive tutorial](https://tutorial.docusaurus.io/) is a hands-on
+> introduction. You don't need it to contribute.
+
 ### Where content lives
 
 | Path                | Contents                                                                               |
