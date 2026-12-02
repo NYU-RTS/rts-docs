@@ -69,13 +69,15 @@ As stated in the tutorial, be sure to only request the compute resources (e.g., 
 
 :::danger[Low GPU Utilization Policy]
 Jobs with low GPU utilization will be automatically canceled:
-| Node Pattern | Cancellation Criteria | Warning Criteria |
-| :----------- | :-------------------: | :--------------: |
-| gl*          | 50%                   | 70%              |
-| gh*          | 60%                   | 75%              |
-| ga*          | 50%                   | 70%              |
-| gr*          | 50%                   | 70%              |
-| * (default)  | 10%                   | 50%              |
+| Node Pattern | GPU Type | Cancellation Criteria | Warning Criteria |
+| :----------- | :------- | :-------------------: | :--------------: |
+| ga*          | a100     | 50%                   | 70%              |
+| gb*.         | b200     | 65%                   | 80%              |
+| gh0*         | h100     | 60%                   | 75%              |
+| gh1*         | h200     | 60%                   | 75%              |
+| gl*          | L40s     | 50%                   | 70%              |
+| gr*          | rtx6000  | 50%                   | 70%              |
+| * (default)  | ---      | 10%                   | 50%              |
 
 
 Enforcement will be very aggressive.
