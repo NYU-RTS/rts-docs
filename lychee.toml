@@ -49,4 +49,9 @@ exclude = [
 
   # Very slow to respond; times out intermittently
   '^https://www\.chiark\.greenend\.org\.uk/',
+
+  # YouTube channel page (IGV tutorial videos). Loads in browsers and curl,
+  # but lychee's HTTP/2 client gets "HTTP/2 protocol error" from YouTube.
+  # Only this channel URL is excluded; watch-video links are still checked.
+  '^https://www\.youtube\.com/channel/UCb5W5WqauDOwubZHb-IA_rA$',
 ]
