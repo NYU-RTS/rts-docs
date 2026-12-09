@@ -25,3 +25,7 @@ updates:
       pnpm-packages:
         patterns:
           - "*"
+    ignore:
+      # Docusaurus does not yet support TypeScript 7; revisit once it does.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
