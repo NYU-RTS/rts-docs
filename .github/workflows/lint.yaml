@@ -34,7 +34,7 @@ jobs:
         run: npm install -g remark-mdx@2 remark-lint-no-undefined-references@4 remark-directive@3 remark-frontmatter@4
 
       - name: remark-lint
-        uses: reviewdog/action-remark-lint@b59ae6b0c8764e8fe1b72541328b9a19f0f94ae0 # v5.20.0
+        uses: reviewdog/action-remark-lint@6ba4dbc9bcae7c6b1527e87ae2cac51fd403031b # v5.21.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-review
