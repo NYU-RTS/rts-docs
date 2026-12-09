@@ -139,7 +139,7 @@ async function loadCsvSource(
   const url =
     process.env[STORAGE_FINDER_ENV_URL_KEY] ?? DEFAULT_STORAGE_FINDER_SHEET_URL;
   logger.log(`Downloading CSV from ${url}`);
-  const response = await fetch(url, { redirect: "follow" });
+  const response = await fetch(url);
   if (!response.ok) {
     throw new Error(
       `Failed to download CSV. HTTP ${response.status} ${response.statusText}`,
@@ -159,9 +159,8 @@ function parseCsv(csvContent: string): CsvRow[] {
 
 function mapUndefinedToEmptyStrings(row: CsvRow): CsvRow {
   const mapped: CsvRow = {};
-  for (const key of Object.keys(row)) {
-    const value = row[key];
-    mapped[key] = value === undefined || value === null ? "" : String(value);
+  for (const [key, value = ""] of Object.entries(row)) {
+    mapped[key] = value;
   }
   return mapped;
 }
@@ -345,8 +344,8 @@ async function main(): Promise<void> {
   logger.log(`Wrote ${facetTree.length} facets to ${facetOutputPath}`);
 }
 
-function stripHtml(value: string | undefined): string {
-  return (value ?? "")
+function stripHtml(value = ""): string {
+  return value
     .replaceAll(/<[^>]+>/g, " ")
     .replaceAll(/\s+/g, " ")
     .trim();
@@ -371,7 +370,6 @@ function buildSearchMdx(services: ServiceRecord[]): string {
   ].join("\n");
 }
 
-// eslint-disable-next-line unicorn/prefer-top-level-await
 void (async () => {
   try {
     await main();

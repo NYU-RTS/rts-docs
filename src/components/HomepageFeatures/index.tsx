@@ -2,7 +2,7 @@ import Link from "@docusaurus/Link";
 import useBaseUrl from "@docusaurus/useBaseUrl";
 import Heading from "@theme/Heading";
 import ThemedImage from "@theme/ThemedImage";
-import clsx from "clsx";
+import { clsx } from "clsx";
 import { type ComponentProps } from "react";
 
 import styles from "./styles.module.css";

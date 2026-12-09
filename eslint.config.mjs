@@ -110,7 +110,18 @@ const eslintConfig = tseslint.config(
         },
       ],
       "unicorn/no-null": "off",
-      "unicorn/prevent-abbreviations": [
+      // New stylistic rules in eslint-plugin-unicorn 80; not adopted here.
+      "unicorn/single-line-block-comment-style": "off",
+      "unicorn/no-asterisk-prefix-in-documentation-comments": "off",
+      "unicorn/no-break-in-nested-loop": "off",
+      "unicorn/consistent-boolean-name": "off",
+      "unicorn/prefer-early-return": "off",
+      "unicorn/prefer-continue": "off",
+      "unicorn/prefer-ternary": "off",
+      "unicorn/no-computed-property-existence-check": "off",
+      // TS lib is ES2022 (Docusaurus tsconfig), so toSorted() is unavailable.
+      "unicorn/no-array-sort": "off",
+      "unicorn/name-replacements": [
         "warn",
         {
           replacements: {

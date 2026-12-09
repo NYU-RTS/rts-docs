@@ -117,7 +117,7 @@ export default function StorageFinderPage() {
   // Filter services based on selected facet options
   const filteredServices = serviceList.filter((service: Service) => {
     if (Object.keys(selectedFacets).length === 0) return true;
-    return Object.entries(selectedFacets).every(([, choiceIds]) =>
+    return Object.values(selectedFacets).every((choiceIds) =>
       // For each facet, at least one selected choice must match
       choiceIds.some((choiceId) => service.facet_matches.includes(choiceId)),
     );
@@ -207,7 +207,7 @@ export default function StorageFinderPage() {
         // Calculate which services are valid with the new filters
         const newFilteredServices = serviceList.filter((service: Service) => {
           if (Object.keys(newFilters).length === 0) return true;
-          return Object.entries(newFilters).every(([, filterChoiceIds]) =>
+          return Object.values(newFilters).every((filterChoiceIds) =>
             filterChoiceIds.some((filterChoiceId) =>
               service.facet_matches.includes(filterChoiceId),
             ),
@@ -252,7 +252,7 @@ export default function StorageFinderPage() {
 
   const isServiceDisabled = useCallback(
     (serviceId: string) =>
-      !filteredServices.some((service) => service.id === serviceId),
+      filteredServices.every((service) => service.id !== serviceId),
     [filteredServices],
   );
 
@@ -363,7 +363,7 @@ export default function StorageFinderPage() {
             {/* Left Panel - Questionnaire */}
             <div className={`${styles.questionPanel} card shadow--md`}>
               <div className={`${styles.panelHeader} card__header`}>
-                <Heading as="h2" className={`${styles.panelTitle}`}>
+                <Heading as="h2" className={styles.panelTitle}>
                   Answer these questions to filter services that are suitable
                   for your needs.
                 </Heading>
