@@ -8,6 +8,10 @@ updates:
     schedule:
       interval: cron
       cronjob: "13 7 2,16 * *"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
 
   # Maintain dependencies for (p)npm projects.
   - package-ecosystem: npm
@@ -17,3 +21,7 @@ updates:
     schedule:
       interval: cron
       cronjob: "13 7 2,16 * *"
+    groups:
+      pnpm-packages:
+        patterns:
+          - "*"
