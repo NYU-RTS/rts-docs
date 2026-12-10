@@ -1,19 +1,19 @@
 # Best Practices on HPC Storage
 ## User Quota Limits and the Myquota Command
-All users have quote limits set on HPC fie systems. There are several types of quota limits, such as limits on the amount of disk space (disk quota), number of files (inode quota) etc. The default user quota limits on HPC file systems are listed [on our Data Management page](./01_intro_and_data_management.mdx#hpc-storage-comparison-table).
+All users have quota limits set on HPC fie systems. There are several types of quota limits, such as limits on the amount of disk space (disk quota), number of files (inode quota), etc. The default user quota limits on HPC file systems are listed [on our Data Management page](./01_intro_and_data_management.mdx#hpc-storage-comparison-table).
 
 :::warning[Home directory inode quotas]
 _One of the common issues users report is running out of inodes in their home directory._ This usually occurs during software installation, for example installing conda environment under their home directory. Running out of quota causes a variety of issues such as running user jobs being interrupted or users being unable to finish the installation of packages under their home directory.
 :::
 
-Users can check their current utilization of quota using the myquota command. The myquota command provides a report of the current quota limits on mounted file systems, the user's quota utilization, as well as the percentage of quota utilization.  For details, please see [myquota](../06_tools_and_software/08_utils.mdx#myquota)
+Users can check their current utilization of quota using the `myquota` command. The `myquota` command provides a report of the current quota limits on mounted file systems, the user's quota utilization, as well as the percentage of quota utilization.  For details, please see [myquota](../06_tools_and_software/08_utils.mdx#myquota).
 
 ## Large number of Small Files
-In case your dataset or workflow requires to use large number of small files, this can create a bottleneck due to read/write rates. Please refer to [our page on working with a large number of files](./06_large_number_of_small_files.md) to learn about some of the options we recommend to consider.
+If your dataset or workflow requires using a large number of small files, this can create a bottleneck due to read/write rates. Please refer to [our page on working with a large number of files](./06_large_number_of_small_files.md) to learn about some our recommended options.
 
 ## Installing Python Packages
 :::warning
-Your home directory is limited to a relatively small number of inodes (30,000). Creating conda/python environments in you home directory, this can eat easily exhaust your inode quota.
+Your home directory is limited to a relatively small number of inodes (30,000). Creating conda/python environments in your home directory can easily exhaust your inode quota.
 :::
 
 Please review the [Package Management section](../06_tools_and_software/01_intro.md#package-management-for-r-python--julia-and-conda-in-general) of the [Torch Software Page](../06_tools_and_software/01_intro.md).
@@ -24,7 +24,7 @@ Please review the [Package Management section](../06_tools_and_software/01_intro
 Being over your quota can cause problems logging into OOD and other issues.  If you find that you're suddenly unable to log in, one of the first things you should check is your quota with the [`myquota`](../06_tools_and_software/08_utils.mdx#myquota) command.
 :::
 
-If you find that you're over your quota, `myquota` will show you if you are over your quota for space or i-nodes or both.  You can then see which folders most contribute to you being over quota with the following commands:
+If you find that you're over your quota, use `myquota` to see whether you have exhausted your disk space and/or i-node number.  You can see which folders most contribute to you being over quota with the following commands:
 
 Here's how you can see which folders contain the most files:
 ```bash
