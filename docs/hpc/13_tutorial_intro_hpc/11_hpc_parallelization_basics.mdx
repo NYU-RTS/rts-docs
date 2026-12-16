@@ -1,0 +1,720 @@
+# HPC Parallelization Basics
+:::info[Note]
+This part of the tutorial is derived from
+[hpc-carpentry.org](https://hpc-carpentry.github.io/hpc-parallel-novice/),
+but has been updated to specifically target NYU's torch HPC cluster.
+:::
+
+NYU's torch high-performance computing (HPC) cluster is used for computionally
+heavy, scalable, parallel calculations, and large-scale data processing and analysis.
+This tutorial introduces users to the core principles of parallel programming.
+
+:::info[Note]
+This tutorial uses Python 3, although these concepts can be applied to many other
+programming languages and domains.
+:::
+
+:::info[Note]
+This tutorial guides you through the basics of parallelizing a simple computational
+code on the Torch HPC cluster.  If you are already comfortable with using Slurm and
+have written parallel applications before, this tutorial may be too introductory.
+All feedback is welcome.
+:::
+
+## Setting Up Your Torch Environment
+Upon logging on to a Torch login node, you will find that by default only the operating
+system's `python3` is in your `$PATH`:
+
+```bash
+$ which python3
+/usr/bin/python3
+$ python3 --version
+Python 3.12.13
+```
+
+Torch already provides some modules that contain pre-installed versions of `anaconda3`:
+
+```bash
+$ module avail anaconda3
+
+--------------------------- /share/apps/modulefiles ----------------------------
+   anaconda3/2025.06    anaconda3/2026.07
+```
+
+Loading one of these modules will update your `$PATH` and other revelant environment
+variables, giving you access to an updated version of `python3` and many pre-installed
+packages like `numpy`, `scipy`, `dask`, `mpi4py`, etc.
+
+```bash
+$ module show anaconda3/2026.07
+--------------------------------------------------------------------------------
+   /share/apps/modulefiles/anaconda3/2026.07.lua:
+--------------------------------------------------------------------------------
+whatis("Anaconda packages")
+whatis("Name: anaconda3 version: 2026.07")
+prepend_path("PATH","/share/apps/anaconda3/2026.07/bin")
+prepend_path("PATH","/share/apps/anaconda3/2026.07/sbin")
+prepend_path("PKG_CONFIG_PATH","/share/apps/anaconda3/2026.07/lib/pkgconfig")
+prepend_path("LD_LIBRARY_PATH","/share/apps/anaconda3/2026.07/lib")
+prepend_path("CPATH","/share/apps/anaconda3/2026.07/include")
+prepend_path("MANPATH","/share/apps/anaconda3/2026.07/share/man")
+prepend_path("MANPATH","/share/apps/anaconda3/2026.07/man")
+prepend_path("LIBRARY_PATH","/share/apps/anaconda3/2026.07/lib")
+setenv("_ANACONDA3_ROOT","/share/apps/anaconda3/2026.07")
+setenv("_ANACONDA3_HOME","/share/apps/anaconda3/2026.07")
+setenv("ANACONDA3_INC","/share/apps/anaconda3/2026.07/include")
+setenv("ANACONDA3_LIB","/share/apps/anaconda3/2026.07/lib")
+family("ANACONDA3")
+$ module load anaconda3/2026.07
+$ which python3
+/share/apps/anaconda3/2026.07/bin/python3
+$ python3 --version
+Python 3.14.6
+```
+
+In this tutorial, we will load the `anaconda3/2026.07` environment
+to make use of its pre-installed packages.
+
+## Case Study: Estimating the Value of Pi
+
+### Serial Algorithm Overview.
+As a case study, we will estimate the value of pi.  The first step is to
+implement, run, and measure a serial algorithm.  Here, we will use a
+simple Monte Carlo approach devised by Georges-Louis Leclerc de Buffon.
+The algorithm works by:
+- Overlaying a unit square over the first quadrant of an x-y coordinate system.
+- Picking random (x, y) points inside the unit square.
+- Counting how many of the (x, y) points lie inside the quarter of the unit circle
+  centered at (0, 0).
+- Computing pi as 4 times the ratio of how many points are inside the unit circle
+  to the total number of points (pi = 4 * num_inside_points / num_total_points)
+
+To start, we will implement this algorithm in a serial fashion designed to run
+on only a single CPU core:
+```python3
+""" Estimate pi using a basic serial algorithm. """
+
+from argparse import ArgumentParser
+import numpy as np
+
+np.random.seed(2017)
+
+
+def estimate_pi(num_points: int, chunk_size: int) -> float:
+    """ Estimate the value of pi.
+
+    Args:
+        num_points: the total number of points to use.
+        chunk_size: number of points to process per chunk to control
+                    memory size.
+
+    Returns:
+        The estimated value of pi.
+    """
+    num_chunks = int(num_points / chunk_size)
+    inside_total = 0
+
+    for _ in range(num_chunks):
+        # Pick random (x, y) points inside a unit square centered at (0.5, 0.5).
+        x = np.float32(np.random.uniform(size=chunk_size))
+        y = np.float32(np.random.uniform(size=chunk_size))
+
+        # Count how many (x, y) points are inside a unit circle centered at (0, 0).
+        # Here, np.where returns a single element tuple containing an array of
+        # indicies of all points that are inside the unit circle.
+        inside_total += np.where(x * x + y * y <= 1.0)[0].size
+    return 4.0 * inside_total / num_points
+
+
+def main() -> None:
+    # Parse command line args.
+    parser = ArgumentParser(description="Estimate Pi using a Monte Carlo method.")
+    parser.add_argument(
+        "-n",
+        type=int,
+        default=500000000,
+        help="number of points to use."
+    )
+    parser.add_argument(
+        "-s",
+        type=int,
+        default=100000,
+        help="size of chunks to use to control memory use."
+    )
+    args = parser.parse_args()
+
+    # Memory diagnostics.
+    def memuse_MB(args):
+        return 3 * args.s * np.dtype(np.float64).itemsize / (1024 * 1024)
+
+    print(f"[serial version] required memory {memuse_MB(args):.3f} MB")
+    print(f"[serial version] pi is {estimate_pi(args.n, args.s)} from {args.n} samples")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Here, pseudo-random numbers in the half open interval [0, 1) are generated using
+a uniform probability distribution by calling `np.random.uniform` for both
+the `x` and `y` coordinates of the points.  `np.where` is then used to count
+how many of those points lie within a unit circle centered at (0, 0).  Let's save
+the above script in a file named `serial_pi.py`.  In order to run it on a single
+core on the Torch compute nodes, we also need to write a slurm submission script:
+
+````bash
+#!/bin/bash
+#SBATCH --account=torch_pr_xxx_xxx
+#SBATCH --cpus-per-task=1
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --partition=cpu_short
+#SBATCH --time 00:05:00
+
+module load anaconda3/2026.07
+time python3 serial_pi.py -n 1000000000
+```
+
+This submission script requests one CPU core from one node of Torch's `cpu_short`
+partition for five minutes.  Please update the account `torch_pr_xxx_xxx` with
+and account that you have access to.  Saving this script as `submit-serial.sh`
+and submitting it to the scheduler:
+
+```bash
+$ sbatch submit-serial.sh
+```
+
+will produce an output file that looks similar to this:
+
+```bash
+[serial version] required memory 2.289 MB
+[serial version] pi is 3.141573492 from 1000000000 samples
+
+real	0m13.897s
+user	0m11.876s
+sys	0m0.050s
+```
+
+Unfortunately, this application does not run very quickly.  The `time` command line
+utility measures the total real time that application takes to run (i.e, the time a stop
+watch would read if it was used to time the progam's execution time).  It also
+reports the amount of time spent in this script's functions ("user")
+and the total time spent making system ("sys") calls.  Fortunately, we can
+parallelize this algorithm so that it can exploit more of the cores available
+on each CPU.
+
+### Profilers
+:::warning[Always measure before performing optimization!]
+
+Before attempting to accelerate an application, it is very important to measure
+its performance and identify hot spots using profiling software.  In this tutorial,
+we will use python's built-in `cProfile` module.  Other programming language will
+most likely include similar profiling utilities.  Some examples are:
+- python: line_profiler, prof
+- ruby: ruby-prof
+- C/C++: xray, perf
+- R: profvis
+
+To use the profiler, we must add a couple new imports and few new lines of code.
+At the top of the script, import these two packages:
+
+```python3
+import cProfile
+import pstats
+```
+
+We will start by profiling the `main` function.  Modify the bottom of the script to
+look like this:
+
+```python3
+if __name__ == "__main__":
+    with cProfile.Profile() as profile:
+        main()
+        pstats.Stats(profile).sort_stats(pstats.SortKey.TIME).print_stats(10)
+```
+
+Re-submitting the submission script now produces an output file that includes
+the profiling statistics:
+
+```bash
+[serial version] required memory 2.289 MB
+[serial version] pi is 3.141573492 from 1000000000 samples
+         20509 function calls (20252 primitive calls) in 12.094 seconds
+
+   Ordered by: internal time
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1   11.956   11.956   11.958   11.958 serial_pi.py:11(estimate_pi)
+        3    0.043    0.014    0.043    0.014 {built-in method _imp.create_dynamic}
+       11    0.027    0.002    0.027    0.002 {built-in method _io.open_code}
+       11    0.021    0.002    0.021    0.002 {method 'read' of '_io.BufferedReader' objects}
+       11    0.014    0.001    0.014    0.001 {method '__exit__' of '_io._IOBase' objects}
+       70    0.011    0.000    0.011    0.000 {built-in method posix.stat}
+        3    0.005    0.002    0.005    0.002 {built-in method posix.listdir}
+     16/3    0.003    0.000    0.119    0.040 {built-in method builtins.exec}
+```
+
+As we can see, almost all time is spent in the `estimate_pi` function.
+Unfortunately, `cProfile` can only profile at the function level.  To get
+down to the line level, we need to use a third party tool like `line_profiler`.
+Torch does not have `line_profiler` installed by default, but this tutorial
+will show what its output looks like in case it is added in the future.
+To get line level profiling, we will decorate the `estimate_pi` function:
+
+```python3
+@profile
+def estimate_pi(num_points: int) -> float:
+```
+
+and then change our submission script to instead run:
+
+```bash
+$ kernprof -l ./serial_pi.py -n 500000000
+```
+
+Submitting the job will produce a new file `serial_pi.py.lprof`,
+which can be parsed by the `line_profiler` package to produce per-line
+timing output that looks like:
+
+```bash
+[serial version] required memory 11444.092 MB
+[serial version] pi is 3.1415694 from 500000000 samples
+Wrote profile results to 'serial-pi.py.lprof'
+Inspect results with:
+python -m line_profiler -rmt serial-pi.py.lprof
+$ python3 -m line_profiler -rmt serial-pi.py.lprof
+Timer unit: 1e-06 s
+
+Total time: 10.6254 s
+File: ./serial-pi.py
+Function: estimate_pi at line 9
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+     9                                           @profile
+    10                                           def estimate_pi(num_points: int) -> float:
+    11                                               """ Estimate the value of pi.
+    12
+    13                                               Args:
+    14                                                   num_points: the total number of points to use.
+    15
+    16                                               Returns:
+    17                                                   The estimated value of pi.
+    18                                               """
+    19                                               # Pick random (x, y) points inside a unit square centered at (0.5, 0.5).
+    20         1    2186869.0 2.19e+06     20.6      x = np.float32(np.random.uniform(size=num_points))
+    21         1    2725488.0 2.73e+06     25.7      y = np.float32(np.random.uniform(size=num_points))
+    22
+    23                                               # Count how many (x, y) points are inside a unit circle centered at (0, 0).
+    24                                               # Here, np.where returns a single element tuple containing an array of
+    25                                               # indicies of all points that are inside the unit circle.
+    26         1    5712892.0 5.71e+06     53.8      num_points_inside = np.where(x * x + y * y <= 1.0)[0].size
+    27         1        130.0    130.0      0.0      return 4.0 * num_points_inside / num_points
+
+ 10.63 seconds - ./serial-pi.py:9 - estimate_pi
+```
+
+The profiler shows that the majority of the time is spent in two functions:
+`np.random.uniform` and `np.where`.  Let's look into ways we can parallelize
+the random number generation calls.
+
+## Parallel Estimation of Pi for Pedestrians
+Generating random numbers for `x` and `y` are independent tasks (i.e., they do not
+depend upon each other).  This independence is known as data parallelism and
+makes them a prime candidate for parallelization.  One way to parallelize these
+tasks is by using Python 3's built-in `multiprocessing` module, which
+allows us to create a pool of workers that can each work in parallel
+(i.e., at the same time) on an independent task.
+
+### Predictin parallel performance
+Amdahl's law describes how to calculate how fast a program with a fixed problem size
+can become when parallelized.  The theoretical speed-up factor (S) of a program
+can be estamated using the formula:
+           1
+S = ---------------
+    (1 - p) + (p/s)
+, where p is the fraction of the program's runtime that is done by work that can
+be parallelized, and s is the serial speed-up that is expected by parallelizing that
+portion of the code.  In our example above, generating the random numbers for
+`x` and `y` take about p = 20% + 25% = 45% of the programs total runtime.
+It is reasonable to expect that performing both of these two independent tasks at
+the same time on two separate CPU cores could half their runtime, giving a
+serial speed-up factor of s = 2. Using Amdahl's formula, we can expect a
+theoretical speed-up factor for the entire program to be about
+             1
+S = --------------------- = 1.29
+    1 - 0.45 + (0.45 / 2)
+As you can see, the larger p and s are, the greater the speed-up can potentially be.
+While the factor p depends on the actual algorithm we are using to solve the problem,
+the factor s will depend on how we choose to implement the parallelism and the
+hardware our code is running on.  The torch cluster contains both CPU and GPU
+nodes.  For the sake of this tutorial, we will only focus on the CPU nodes.
+But please be aware that GPUs can greatly accelerate computation for certain
+kinds of problems.  This is a much more complicated subject, that we will
+encourage readers to pursue once they feel like they have mastered the basics
+present here.
+
+### Using partitioning to paralleize the random number generation
+We can use partitioning to parallelize the random number generation.  Typically,
+we will limit the number of partitions to be the same as the number of CPU cores
+that are available on the CPU.  Using the `multiprocessing` module, we can
+re-write the `estimate_pi` function as:
+
+```python3
+from multiprocessing import Pool
+
+
+def pi_partition(num_points):
+    # Pick random (x, y) points inside a unit square centered at (0.5, 0.5).
+    x = np.float32(np.random.uniform(size=num_points))
+    y = np.float32(np.random.uniform(size=num_points))
+
+    # Count how many (x, y) points are inside a unit circle centered at (0, 0).
+    # Here, np.where returns a single element tuple containing an array of
+    # indicies of all points that are inside the unit circle.
+    return np.where(x * x + y * y <= 1.0)[0].size
+
+
+def estimate_pi(num_points: int, num_cores: int) -> float:
+    """ Esimate the value of pi.
+
+    Args:
+        num_points: the total number of points.
+        num_cores: the number of cpu cores.
+
+    Returns:
+        The estimated value of pi.
+    """
+    partitions = [int(num_points / num_cores)] * num_cores
+    with Pool(processes=num_cores) as pool:
+        counts = pool.map(pi_partition, partitions)
+    return 4.0 * sum(counts) / sum(partitions)
+```
+
+Here, `partitions` is a list that defines how many points each CPU core
+will process.  The `pool.map` calls the `pi_partition` function in
+parallel on `num_cores` CPU cores simultaneously.  Each core's result
+is stored in the `counts` list, which is then summed to get the estimated
+value of pi.  The full script (let's call it multi_pi.py) would look like:
+
+```python3
+""" Estimate pi using a basic algorithm. """
+
+from argparse import ArgumentParser
+from multiprocessing import cpu_count, Pool
+import numpy as np
+
+np.random.seed(2017)
+
+
+def pi_partition(num_points):
+    # Pick random (x, y) points inside a unit square centered at (0.5, 0.5).
+    x = np.float32(np.random.uniform(size=num_points))
+    y = np.float32(np.random.uniform(size=num_points))
+
+    # Count how many (x, y) points are inside a unit circle centered at (0, 0).
+    # Here, np.where returns a single element tuple containing an array of
+    # indicies of all points that are inside the unit circle.
+    return np.where(x * x + y * y <= 1.0)[0].size
+
+
+
+def estimate_pi(num_points: int, num_cores: int) -> float:
+    """ Esimate the value of pi.
+
+    Args:
+        num_points: the total number of points.
+        num_cores: the number of cpu cores.
+
+    Returns:
+        The estimated value of pi.
+    """
+
+    partitions = [int(num_points / num_cores)] * num_cores
+    with Pool(processes=num_cores) as pool:
+        counts = pool.map(pi_partition, partitions)
+    return 4.0 * sum(counts) / sum(partitions)
+
+
+def main() -> None:
+    # Parse command line args.
+    parser = ArgumentParser(description="Estimate Pi using a Monte Carlo method.")
+    parser.add_argument(
+        "-n",
+        type=int,
+        default=500000000,
+        help="number of times to draw a random number."
+    )
+    args = parser.parse_args()
+    num_cores = cpu_count()
+
+    # Estimate pi.
+    my_pi = estimate_pi(args.n, num_cores)
+
+    # Print diagnostics.
+    def memuse_MB(args):
+        return 3 * args.n * np.dtype(np.float64).itemsize / (1024 * 1024)
+
+    print(f"[parallel version] required memory {memuse_MB(args):.3f} MB")
+    print(f"[using {num_cores:3d} cores ] pi is {my_pi} from {args.n} samples")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### Measuring the parallel implementation's performance.
+Running our parallel implementation using the `time` utiltiy gives:
+
+```bash
+$ time python3 ./multi_pi.py -n 1000000000
+[parallel version] required memory 11444.092 MB
+[using  20 cores ] pi is 3.141631 from 1000000000 samples
+
+real	0m12.766s
+user	0m10.543s
+sys		0m2.101s
+```
+
+If implemented correctly, the parallel version should give an estimate of pi
+that is very close to the serial version.  Comparing the real and user times
+to the ones we measured for the serial version reveals that the real time
+has decreased from xxx to xxx, while the user time has increased from
+xxx to xxx.
+
+## Using multiple CPUs
+In the previous section, we showed how multiple CPU cores can be used in parallel
+to help accelerate code execution.  But how would we use multiple CPUs at the same time?
+The slurm batch scheduler on the torch cluster gives users access to nodes that
+contain multiple CPUs.  One strategy for making use of all of the available
+CPUs on one or more nodes at the same time is to use job arrays.  As an example,
+let's write a job submission script called `multi-pi-job-array.sh` that targets
+torch's ??? partition that contains xxx CPUs that each have xxx cores.
+
+```bash
+$ cat map_step.sh
+#!/bin/bash
+
+#SBATCH -t 00:10
+#SBATCH -n 1
+#SBATCH -J "multi_pi"  # define job name and that we want 16 instances
+#SBATCH --array 1-16
+#SBATCH -o multi_pi.%A-%a.log
+#SBATCH -e multi_pi.%A-%a.err
+
+module load anaconda3/2026.07
+python3 multi_pi.py > multi_pi_estimate_${SLURM_ARRAY_TASK_ID}.data
+```
+
+Here, the `#SBATCH -t` line defines the job's runtime, the `#SBATCH -n`
+line defines the number of nodes that the job will use,
+
+The `%A` and `%a` wildcards are automatically replaced by the job id and job index inside
+the array of sub jobs by slurm.  We can submit this script to the slurm scheduler by
+running
+
+```bash
+$ sbatch multi-pi-job-array.sh
+```
+
+The output from each sub job will be written files of form 
+`multi_pi_estimate_01.data`, `multi_pi_estimate_02.data`,
+`multi_pi_estimate_03.data`, etc.  A more accurate estimate
+of pi can be found by averaging the results from all sub jobs.
+
+### Distributing computations among CPUs using MPI
+Message Passsing Interface (MPI) is a software library that allows distributed
+memory architectures (like CPUs on different nodes in a computing cluster that
+have their own distinct RAM) to coordinate work by communicating with one
+another.  By passing messages back and forth, work can be performed in parallel
+and intermediate results can be exchanged between processes.  These processes
+may be being run by different cores of the same CPU, or even by different
+cores of different CPUs on different nodes in the cluster.  The `mpi4py`
+python package allows us to easily scale python scripts across multiple
+nodes, allowing us to use much larger numbers of CPU cores simultaneously.
+Let's implement `mpi4py` in our estimation of pi as follows:
+
+```python3
+import sys
+from mpi4py import MPI
+import numpy as np
+
+
+np.random.seed(2017)
+comm = MPI.COMM_WORLD
+size = comm.Get_size()
+rank = comm.Get_rank()
+
+
+def inside_circle(total_count):
+
+    hname = MPI.Get_processor_name()
+
+    x = np.float32(np.random.uniform(size=total_count))
+    y = np.float32(np.random.uniform(size=total_count))
+
+    radii = np.sqrt(x*x + y*y)
+
+    return len(radii[np.where(radii<=1.0)])
+
+
+def estimate_pi(n_samples):
+
+    counts = inside_circle(n_samples)
+    return (4.0 * sum(counts) / total_count)
+
+if __name__=='__main__':
+
+    n_samples = 10000
+    if len(sys.argv) > 1:
+        n_samples = int(sys.argv[1])
+
+    if rank == 0:
+        partitions = [ int(n_samples/size) for item in range(size)]
+        counts = [ int(0) ] *size
+    else:
+        partitions = None
+        counts = None
+
+    partition_item = comm.scatter(partitions, root=0)
+    count_item = comm.scatter(counts, root=0)
+
+    count_item = inside_circle(partition_item)
+
+    counts = comm.gather(count_item, root=0)
+    if rank == 0:
+        my_pi = 4.0 * sum(counts) / sum(partitions)
+        sizeof = np.dtype(np.float32).itemsize
+        print("[     mpi version] required memory %.3f MB" % (n_samples*sizeof*3/(1024*1024)))
+        print("[using %3i cores ] pi is %f from %i samples" % (size,my_pi,n_samples))
+```
+
+
+
+
+
+
+```python3
+from mpi4py import MPI
+
+comm = MPI.COMM_WORLD
+size = comm.Get_size()
+rank = comm.Get_rank()
+```
+
+These 4 lines will be very instrumental throughout the entire MPI program. The entire
+MPI software stack builds upon the notion of a communicator. Here, we see the
+`MPI.COMM_WORLD` communicator by which all processes that are created talk to each
+other. We will use it as a hub to initiate communications among all participating
+processes. Subsequently, we ask `comm` how many participants are connected by
+calling `comm.Get_size()`. Then we’ll ask the communicator, what rank the current
+process is by calling `comm.Get_rank()`.
+
+:::info[Every Line Is Running in Parallel!]
+
+As discussed in the previous section, a call to `mpirun` will do the following:
+- `mpirun` will obtain a list of available nodes from the scheduler
+- `mpirun` will then `ssh` onto these nodes for you and instantiate a local
+  `mpirun` there
+- this local `mpirun` will execute the command given to it in parallel to all the
+  others and call every line of it from top to bottom
+- only if your program reaches a statement of the form `comm.do_something(...)`,
+  your program will start communicating through the mpi library with the other mpi
+  processes; this communication can entail point-to-point data transfers or
+  collective data transfers (that's why it's called 'message passing' because MPI
+  does nothing else than provide a mechanism to send messages around the cluster),
+  depending on the type of communication, the MPI library might make your program
+  wait until the all message passing has been completed.
+- In case you want to do something only on one rank specifically, you can do that by:
+
+```python3
+if rank == 0:
+    print("Hello World")
+```
+
+Pushing the implementation further, the list of partitions needs to be established
+similar to what was done in the parallel implementation above. Also a list for the
+results is created and all items are initialized to 0.
+
+```python3
+if rank == 0:
+    partitions = [ int(n_samples / size) for item in range(size)]
+    counts = [ int(0) ] * size
+else:
+    partitions = None
+    counts = None
+```
+
+In this example, you can see how the lists are only created on one rank for now
+(rank 0 to be precise).  At this, point the contents of partitions and counts reside
+on rank 0 only. They now have to send to all other participating ranks.
+
+```python3
+partition_item = comm.scatter(partitions, root=0)
+count_item = comm.scatter(counts, root=0)
+```
+
+Note how the input variable is `partitions` (aka a list of values) and the output
+variable is named `partition_item`. This is because, `mpi4py` returns only one item
+(namely the one item in partitions matching the rank of the current process,
+i.e. `partitions[rank]`) rather than the full list. Now, the actual work can be done.
+
+```python3
+count_item = inside_circle(partition_item)
+```
+
+This is the known function call from the serial implementation. After this, the results
+have to be communicated back again.
+
+```python3
+counts = comm.gather(count_item, root=0)
+```
+
+The logic from above is reversed now. A single item is used as input, aka `count_item`,
+and the result `counts` is a list again. In order to compute pi from this, the
+following operations should be restricted to `rank = 0` in order to minimize
+redundant operations:
+
+
+```python3
+if rank == 0:
+    my_pi = 4.0 * sum(counts) / sum(partitions)
+```
+
+And that’s it. The complete script the looks like this:
+
+
+
+You can submit your first MPI job by running:
+
+```bash
+$ cat submit_mpi_numpi.sh
+#!/bin/bash
+
+mpirun python3 mpi_numpi.py 1000000000
+$ sbatch -n 48 -o mpi_numpi.out -e mpi_numpi.err submit_mpi_numpi.sh
+```
+
+The output file `mpi_numpi.out` yields the following lines:
+
+```bash
+[     mpi version] required memory 11444.092 MB
+[using  48 cores ] pi is 3.141679 from 1000000000 samples
+
+real    0m6.546s
+user    0m36.436s
+sys     0m8.445s
+```
+
+Note here, that we are now free to scale this application to hundreds of cores if
+we wanted to. We are only restricted by the size of our compute cluster and available
+memory.  The MPI job's runtime took 6.5 seconds for a job that ran on four times
+as much cores as here parallel implementation before (which took 12s for the
+same configuration).
+
+:::info[Use the batch system!]
+
+Launch the serial and parallel version of the pi_estimate using the batch system.
+Don’t Stress the Network
+
+
