@@ -337,12 +337,12 @@ can be estamated using the formula `S = 1 / [(1 - p) + (p / s)]`,
 where p is the fraction of the program's runtime that is done by work that can
 be parallelized, and s is the serial speed-up that is expected by parallelizing that
 portion of the code.  In our example above, generating the random numbers for
-`x` and `y` take about `p = 37% + 38% = 75%` of the program's total runtime.
+`x` and `y` take about `p = 38% + 38% = 76%` of the program's total runtime.
 It an ideal situation we would expect that performing both of these two independent tasks at
 the same time on 8 separate CPU cores would give a 
 serial speed-up factor of about s = 8. Using Amdahl's formula, we can expect a
 theoretical speed-up factor for the entire program to be about
-`S = 1 / [ 1 - 0.75 + (0.75 / 8) ] = 2.9`
+`S = 1 / [ 1 - 0.76 + (0.76 / 8) ] = 2.98`
 As you can see, the larger p and s are, the greater the speed-up can potentially be.
 While the factor `p` depends on the actual algorithm we are using to solve the problem,
 the factor `s` will depend on how we choose to implement the parallelism and the
@@ -410,7 +410,7 @@ Here, `partitions` is a list of tuples that defines how many points each CPU cor
 will process.  The `pool.map` calls the `pi_partition` function in
 parallel on `num_cores` CPU cores simultaneously.  Each core's result
 is stored in the `counts` list, which is then summed to get the estimated
-value of pi.  The full script (let's call it multi_pi.py) would look like:
+value of pi.  The full script (let's call it `multi_pi.py`) would look like:
 
 ```python3
 """ Estimate pi using a basic algorithm. """
@@ -541,43 +541,8 @@ has decreased from 14s to 5.5s.
 
 ## Using multiple CPUs
 In the previous section, we showed how multiple CPU cores can be used in parallel
-to help accelerate code execution.  But how would we use multiple CPUs at the same time?
-The slurm batch scheduler on the torch cluster gives users access to nodes that
-contain multiple CPUs.  One strategy for making use of all of the available
-CPUs on one or more nodes at the same time is to use job arrays.  As an example,
-let's write a job submission script called `multi-pi-job-array.sh` that targets
-torch's ??? partition that contains xxx CPUs that each have xxx cores.
-
-```bash
-$ cat map_step.sh
-#!/bin/bash
-
-#SBATCH -t 00:10
-#SBATCH -n 1
-#SBATCH -J "multi_pi"  # define job name and that we want 16 instances
-#SBATCH --array 1-16
-#SBATCH -o multi_pi.%A-%a.log
-#SBATCH -e multi_pi.%A-%a.err
-
-module load anaconda3/2026.07
-python3 multi_pi.py > multi_pi_estimate_${SLURM_ARRAY_TASK_ID}.data
-```
-
-Here, the `#SBATCH -t` line defines the job's runtime, the `#SBATCH -n`
-line defines the number of nodes that the job will use,
-
-The `%A` and `%a` wildcards are automatically replaced by the job id and job index inside
-the array of sub jobs by slurm.  We can submit this script to the slurm scheduler by
-running
-
-```bash
-$ sbatch multi-pi-job-array.sh
-```
-
-The output from each sub job will be written files of form 
-`multi_pi_estimate_01.data`, `multi_pi_estimate_02.data`,
-`multi_pi_estimate_03.data`, etc.  A more accurate estimate
-of pi can be found by averaging the results from all sub jobs.
+to help accelerate code execution.  But how would we use CPUs on multiple nodes
+at the same time?
 
 ### Distributing computations among CPUs using MPI
 Message Passsing Interface (MPI) is a software library that allows distributed
@@ -592,71 +557,82 @@ nodes, allowing us to use much larger numbers of CPU cores simultaneously.
 Let's implement `mpi4py` in our estimation of pi as follows:
 
 ```python3
-import sys
+""" Estimate pi using a basic serial algorithm. """
+
+from argparse import ArgumentParser
 from mpi4py import MPI
 import numpy as np
 
+communicator = MPI.COMM_WORLD
+rank = communicator.Get_rank()
+size = communicator.Get_size()
+np.random.seed(2017 + rank)
 
-np.random.seed(2017)
-comm = MPI.COMM_WORLD
-size = comm.Get_size()
-rank = comm.Get_rank()
+def estimate_pi(num_points: int, chunk_size: int) -> float:
+    """ Estimate the value of pi.
 
+    Args:
+        num_points: the total number of points to use.
+        chunk_size: number of points to process per chunk to control
+                    memory size.
 
-def inside_circle(total_count):
+    Returns:
+        The estimated value of pi.
+    """
+    # Have rank 0 share the partition and chunk sizes with the other ranks.
+    num_points = communicator.scatter([int(num_points / size)] * size, root=0)
+    chunk_size = communicator.scatter([chunk_size] * size, root=0)
 
-    hname = MPI.Get_processor_name()
+    num_chunks = int(num_points / chunk_size)
+    inside_total = 0
 
-    x = np.float32(np.random.uniform(size=total_count))
-    y = np.float32(np.random.uniform(size=total_count))
+    for _ in range(num_chunks):
+        # Pick random (x, y) points inside a unit square centered at (0.5, 0.5).
+        x = np.float32(np.random.uniform(size=chunk_size))
+        y = np.float32(np.random.uniform(size=chunk_size))
 
-    radii = np.sqrt(x*x + y*y)
+        # Count how many (x, y) points are inside a unit circle centered at (0, 0).
+        # Here, np.where returns a single element tuple containing an array of
+        # indicies of all points that are inside the unit circle.
+        inside_total += np.where(x * x + y * y <= 1.0)[0].size
 
-    return len(radii[np.where(radii<=1.0)])
-
-
-def estimate_pi(n_samples):
-
-    counts = inside_circle(n_samples)
-    return (4.0 * sum(counts) / total_count)
-
-if __name__=='__main__':
-
-    n_samples = 10000
-    if len(sys.argv) > 1:
-        n_samples = int(sys.argv[1])
-
+    inside_totals = communicator.gather(inside_total, root=0)
     if rank == 0:
-        partitions = [ int(n_samples/size) for item in range(size)]
-        counts = [ int(0) ] *size
+        return 4.0 * sum(inside_totals) / (num_chunks * chunk_size * size)
+
+
+def main() -> None:
+    if rank == 0:
+        # Parse command line args.
+        parser = ArgumentParser(description="Estimate Pi using a Monte Carlo method.")
+        parser.add_argument(
+            "-n",
+            type=int,
+            default=500000000,
+            help="number of points to use."
+        )
+        parser.add_argument(
+            "-s",
+            type=int,
+            default=100000,
+            help="number of points to use."
+        )
+        args = parser.parse_args()
+
+        result = estimate_pi(args.n, args.s)
+
+        # Memory diagnostics.
+        def memuse_MB(chunk_size):
+            return 3 * chunk_size * np.dtype(np.float64).itemsize / (1024 * 1024)
+
+        print(f"[mpi version] required memory {memuse_MB(args.s):.3f} MB per rank")
+        print(f"[{size} ranks] pi is {result} from {args.n} samples")
     else:
-        partitions = None
-        counts = None
-
-    partition_item = comm.scatter(partitions, root=0)
-    count_item = comm.scatter(counts, root=0)
-
-    count_item = inside_circle(partition_item)
-
-    counts = comm.gather(count_item, root=0)
-    if rank == 0:
-        my_pi = 4.0 * sum(counts) / sum(partitions)
-        sizeof = np.dtype(np.float32).itemsize
-        print("[     mpi version] required memory %.3f MB" % (n_samples*sizeof*3/(1024*1024)))
-        print("[using %3i cores ] pi is %f from %i samples" % (size,my_pi,n_samples))
-```
+        estimate_pi(0, 0)
 
 
-
-
-
-
-```python3
-from mpi4py import MPI
-
-comm = MPI.COMM_WORLD
-size = comm.Get_size()
-rank = comm.Get_rank()
+if __name__ == "__main__":
+    main()
 ```
 
 These 4 lines will be very instrumental throughout the entire MPI program. The entire
@@ -667,111 +643,21 @@ processes. Subsequently, we ask `comm` how many participants are connected by
 calling `comm.Get_size()`. Then we’ll ask the communicator, what rank the current
 process is by calling `comm.Get_rank()`.
 
-:::info[Every Line Is Running in Parallel!]
-
-As discussed in the previous section, a call to `mpirun` will do the following:
-- `mpirun` will obtain a list of available nodes from the scheduler
-- `mpirun` will then `ssh` onto these nodes for you and instantiate a local
-  `mpirun` there
-- this local `mpirun` will execute the command given to it in parallel to all the
-  others and call every line of it from top to bottom
-- only if your program reaches a statement of the form `comm.do_something(...)`,
-  your program will start communicating through the mpi library with the other mpi
-  processes; this communication can entail point-to-point data transfers or
-  collective data transfers (that's why it's called 'message passing' because MPI
-  does nothing else than provide a mechanism to send messages around the cluster),
-  depending on the type of communication, the MPI library might make your program
-  wait until the all message passing has been completed.
-- In case you want to do something only on one rank specifically, you can do that by:
-
-```python3
-if rank == 0:
-    print("Hello World")
-```
-
-Pushing the implementation further, the list of partitions needs to be established
-similar to what was done in the parallel implementation above. Also a list for the
-results is created and all items are initialized to 0.
-
-```python3
-if rank == 0:
-    partitions = [ int(n_samples / size) for item in range(size)]
-    counts = [ int(0) ] * size
-else:
-    partitions = None
-    counts = None
-```
-
-In this example, you can see how the lists are only created on one rank for now
-(rank 0 to be precise).  At this, point the contents of partitions and counts reside
-on rank 0 only. They now have to send to all other participating ranks.
-
-```python3
-partition_item = comm.scatter(partitions, root=0)
-count_item = comm.scatter(counts, root=0)
-```
-
-Note how the input variable is `partitions` (aka a list of values) and the output
-variable is named `partition_item`. This is because, `mpi4py` returns only one item
-(namely the one item in partitions matching the rank of the current process,
-i.e. `partitions[rank]`) rather than the full list. Now, the actual work can be done.
-
-```python3
-count_item = inside_circle(partition_item)
-```
-
-This is the known function call from the serial implementation. After this, the results
-have to be communicated back again.
-
-```python3
-counts = comm.gather(count_item, root=0)
-```
-
-The logic from above is reversed now. A single item is used as input, aka `count_item`,
-and the result `counts` is a list again. In order to compute pi from this, the
-following operations should be restricted to `rank = 0` in order to minimize
-redundant operations:
-
-
-```python3
-if rank == 0:
-    my_pi = 4.0 * sum(counts) / sum(partitions)
-```
-
-And that’s it. The complete script the looks like this:
-
-
-
-You can submit your first MPI job by running:
-
+Let's submit this MPI job to the scheduler.  We need to update the submission script as follows:
 ```bash
-$ cat submit_mpi_numpi.sh
 #!/bin/bash
+#SBATCH --account=torch_pr_xxx_xxx
+#SBATCH --cpus-per-task=1
+#SBATCH --nodes=2
+#SBATCH --ntasks-per-node=8
+#SBATCH --partition=cpu_short
+#SBATCH --time 00:05:00
 
-mpirun python3 mpi_numpi.py 1000000000
-$ sbatch -n 48 -o mpi_numpi.out -e mpi_numpi.err submit_mpi_numpi.sh
+module load anaconda3/2026.07
+module load openmpi/gcc/5.0.9
+time srun --mpi=pmi2 python3 /home/rlm9289/tutorial/mpi_pi.py
 ```
 
-The output file `mpi_numpi.out` yields the following lines:
-
-```bash
-[     mpi version] required memory 11444.092 MB
-[using  48 cores ] pi is 3.141679 from 1000000000 samples
-
-real    0m6.546s
-user    0m36.436s
-sys     0m8.445s
-```
-
-Note here, that we are now free to scale this application to hundreds of cores if
-we wanted to. We are only restricted by the size of our compute cluster and available
-memory.  The MPI job's runtime took 6.5 seconds for a job that ran on four times
-as much cores as here parallel implementation before (which took 12s for the
-same configuration).
-
-:::info[Use the batch system!]
-
-Launch the serial and parallel version of the pi_estimate using the batch system.
-Don’t Stress the Network
-
+Here, we are running on eight CPU cores on two different nodes (for a total of 16 processes
+running simultaneously).  Note that we need to launch the job using `srun`.
 
