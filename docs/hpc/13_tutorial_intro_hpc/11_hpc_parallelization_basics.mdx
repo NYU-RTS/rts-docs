@@ -77,7 +77,7 @@ to make use of its pre-installed packages.
 
 ## Case Study: Estimating the Value of Pi
 
-### Serial Algorithm Overview.
+### Serial Algorithm Overview
 As a case study, we will estimate the value of pi.  The first step is to
 implement, run, and measure a serial algorithm.  Here, we will use a
 simple Monte Carlo approach devised by Georges-Louis Leclerc de Buffon.
@@ -162,7 +162,7 @@ how many of those points lie within a unit circle centered at (0, 0).  Let's sav
 the above script in a file named `serial_pi.py`.  In order to run it on a single
 core on the Torch compute nodes, we also need to write a slurm submission script:
 
-````bash
+```bash
 #!/bin/bash
 #SBATCH --account=torch_pr_xxx_xxx
 #SBATCH --cpus-per-task=1
