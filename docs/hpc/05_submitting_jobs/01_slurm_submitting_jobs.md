@@ -8,6 +8,20 @@ If you are new to using HPC resources and would like to learn about the principl
 An active allocation in the HPC projects portal is needed to submit any jobs on Torch. For more information on how to get one, please refer to [this section](../../hpc/01_getting_started/03_Slurm_Accounts/02_hpc_project_management_portal.mdx). All job submissions must include the `--account` parameter. On Torch, you can list the SLURM accounts you have access to by running the command [`my_slurm_accounts`](https://services.rt.nyu.edu/docs/hpc/tools_and_software/utils/#my_slurm_accounts).
 ::: 
 
+## Types of SLURM Jobs
+You can submit two different types of SLURM jobs on the Torch cluster:
+-   batch jobs that require writing and submitting a submission script that the scheduler will execute on your behalf.
+-   interactive jobs that give you access to a shell so that you can work interactively.
+To submit a batch job, first write a submission script like the one shown in the
+next section and then submit it to the scheduler using the `sbatch` command:
+```bash
+$ sbatch <your submission script>
+```
+To launch an interactive job, use the `srun` command as shown in the next section.
+Running either kind of job requires knowing which computational resources (i.e.,
+CPUs, GPUs, memory, etc.) your workload needs.
+Please see the tutorial linked above and the following sections on this page for more details.
+
 ## GPUs
 
 To request GPUs on Torch you'll need to use the `--gres=gpu:number` flag in either your sbatch file or the command line, where you'll replace `number` with the number of GPUs you're requesting.
