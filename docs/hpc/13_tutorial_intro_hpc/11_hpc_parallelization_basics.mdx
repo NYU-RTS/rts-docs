@@ -121,7 +121,7 @@ def estimate_pi(num_points: int, chunk_size: int) -> float:
 
         # Count how many (x, y) points are inside a unit circle centered at (0, 0).
         # Here, np.where returns a single element tuple containing an array of
-        # indicies of all points that are inside the unit circle.
+        # indices of all points that are inside the unit circle.
         inside_total += np.where(x * x + y * y <= 1.0)[0].size
     return 4.0 * inside_total / (num_chunks * chunk_size)
 
@@ -310,7 +310,7 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
     29                                           
     30                                                   # Count how many (x, y) points are inside a unit circle centered at (0, 0).
     31                                                   # Here, np.where returns a single element tuple containing an array of
-    32                                                   # indicies of all points that are inside the unit circle.
+    32                                                   # indices of all points that are inside the unit circle.
     33       100    4712519.7  47125.2     24.0          inside_total += np.where(x * x + y * y <= 1.0)[0].size
     34                                           
     35         1          5.0      5.0      0.0      return 4.0 * inside_total / (num_chunks * chunk_size)
@@ -371,7 +371,7 @@ def pi_partition(args: tuple[int, int, int]) -> float:
         and count how many lie inside a unit circle centered at (0, 0).
 
     Args:
-        args: tuple containig the total number of points to use, the
+        args: tuple containing the total number of points to use, the
               number of points to process per chunk to control memory size,
               and a unique random number generator seed.
 
@@ -390,14 +390,14 @@ def pi_partition(args: tuple[int, int, int]) -> float:
 
         # Count how many (x, y) points are inside a unit circle centered at (0, 0).
         # Here, np.where returns a single element tuple containing an array of
-        # indicies of all points that are inside the unit circle.
+        # indices of all points that are inside the unit circle.
         inside_total += np.where(x * x + y * y <= 1.0)[0].size
 
     return inside_total
 
 
 def estimate_pi(num_points: int, num_cores: int, chunk_size: int) -> float:
-    """ Esimate the value of pi.
+    """ Estimate the value of pi.
 
     Args:
         num_points: the total number of points.
@@ -439,7 +439,7 @@ def pi_partition(args: tuple[int, int, int]) -> float:
         and count how many lie inside a unit circle centered at (0, 0).
 
     Args:
-        args: tuple containig the total number of points to use, the
+        args: tuple containing the total number of points to use, the
               number of points to process per chunk to control memory size,
               and a unique random number generator seed.
 
@@ -458,14 +458,14 @@ def pi_partition(args: tuple[int, int, int]) -> float:
 
         # Count how many (x, y) points are inside a unit circle centered at (0, 0).
         # Here, np.where returns a single element tuple containing an array of
-        # indicies of all points that are inside the unit circle.
+        # indices of all points that are inside the unit circle.
         inside_total += np.where(x * x + y * y <= 1.0)[0].size
 
     return inside_total
 
 
 def estimate_pi(num_points: int, num_cores: int, chunk_size: int) -> float:
-    """ Esimate the value of pi.
+    """ Estimate the value of pi.
 
     Args:
         num_points: the total number of points.
@@ -609,7 +609,7 @@ def estimate_pi(num_points: int, chunk_size: int) -> float:
 
         # Count how many (x, y) points are inside a unit circle centered at (0, 0).
         # Here, np.where returns a single element tuple containing an array of
-        # indicies of all points that are inside the unit circle.
+        # indices of all points that are inside the unit circle.
         inside_total += np.where(x * x + y * y <= 1.0)[0].size
 
     inside_totals = communicator.gather(inside_total, root=0)
