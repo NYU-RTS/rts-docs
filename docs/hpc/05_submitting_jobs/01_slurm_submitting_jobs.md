@@ -20,8 +20,7 @@ $ sbatch <your submission script>
 To launch an interactive job, use the `srun` command as shown in the next section.
 Running either kind of job requires knowing which computational resources (i.e.,
 CPUs, GPUs, memory, etc.) your workload needs.
-Please see [this tutorial](../13_tutorial_intro_hpc/04_scheduler_fundamentals.mdx)
-and the following sections on this page for more details.
+Please see the tutorial linked above and the following sections on this page for more details.
 
 ## GPUs
 
