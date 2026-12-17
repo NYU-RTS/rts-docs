@@ -82,12 +82,12 @@ As a case study, we will estimate the value of pi.  The first step is to
 implement, run, and measure a serial algorithm.  Here, we will use a
 simple Monte Carlo approach devised by Georges-Louis Leclerc de Buffon.
 The algorithm works by:
-- Overlaying a unit square over the first quadrant of an x-y coordinate system.
-- Picking random (x, y) points inside the unit square.
-- Counting how many of the (x, y) points lie inside the quarter of the unit circle
-  centered at (0, 0).
-- Computing pi as 4 times the ratio of how many points are inside the unit circle
-  to the total number of points (pi = 4 * num_inside_points / num_total_points)
+-   Overlaying a unit square over the first quadrant of an x-y coordinate system.
+-   Picking random (x, y) points inside the unit square.
+-   Counting how many of the (x, y) points lie inside the quarter of the unit circle
+    centered at (0, 0).
+-   Computing pi as 4 times the ratio of how many points are inside the unit circle
+    to the total number of points (pi = 4 * num_inside_points / num_total_points)
 
 To start, we will implement this algorithm in a serial fashion designed to run
 on only a single CPU core:
@@ -123,7 +123,7 @@ def estimate_pi(num_points: int, chunk_size: int) -> float:
         # Here, np.where returns a single element tuple containing an array of
         # indicies of all points that are inside the unit circle.
         inside_total += np.where(x * x + y * y <= 1.0)[0].size
-    return 4.0 * inside_total / num_points
+    return 4.0 * inside_total / (num_chunks * chunk_size)
 
 
 def main() -> None:
@@ -210,10 +210,10 @@ Before attempting to accelerate an application, it is very important to measure
 its performance and identify hot spots using profiling software.  In this tutorial,
 we will use python's built-in `cProfile` module.  Other programming languages will
 most likely include similar profiling utilities.  Some examples are:
-- python: cProfile, line_profiler, prof
-- ruby: ruby-prof
-- C/C++: xray, perf
-- R: profvis
+-   `python: cProfile, line_profiler, prof`
+-   `ruby: ruby-prof`
+-   `C/C++: xray, perf`
+-   `R: profvis`
 
 To use the profiler, we must add a couple new imports and few new lines of code.
 At the top of the script, import these two packages:
@@ -313,7 +313,7 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
     32                                                   # indicies of all points that are inside the unit circle.
     33       100    4712519.7  47125.2     24.0          inside_total += np.where(x * x + y * y <= 1.0)[0].size
     34                                           
-    35         1          5.0      5.0      0.0      return 4.0 * inside_total / num_points
+    35         1          5.0      5.0      0.0      return 4.0 * inside_total / (num_chunks * chunk_size)
 
  19.65 seconds - ./serial_pi.py:10 - estimate_pi
 ```
@@ -332,18 +332,18 @@ allows us to create a pool of workers that can each work in parallel
 
 ### Predictin parallel performance
 Amdahl's law describes how to calculate how fast a program with a fixed problem size
-can become when parallelized.  The theoretical speed-up factor (S) of a program
-can be estamated using the formula `S = 1 / [(1 - p) + (p / s)]`,
-where p is the fraction of the program's runtime that is done by work that can
-be parallelized, and s is the serial speed-up that is expected by parallelizing that
+can become when parallelized.  The theoretical speed-up factor (`S`) of a program
+can be estimated using the formula `S = 1 / [1 - p + (p / s)]`,
+where `p` is the fraction of the program's runtime that is done by work that can
+be parallelized, and `s` is the serial speed-up that is expected by parallelizing that
 portion of the code.  In our example above, generating the random numbers for
 `x` and `y` take about `p = 38% + 38% = 76%` of the program's total runtime.
-It an ideal situation we would expect that performing both of these two independent tasks at
+In an ideal situation we would expect that performing both of these two independent tasks at
 the same time on 8 separate CPU cores would give a 
-serial speed-up factor of about s = 8. Using Amdahl's formula, we can expect a
+serial speed-up factor of about `s = 8`. Using Amdahl's formula, we can expect a
 theoretical speed-up factor for the entire program to be about
 `S = 1 / [ 1 - 0.76 + (0.76 / 8) ] = 2.98`
-As you can see, the larger p and s are, the greater the speed-up can potentially be.
+As you can see, the larger `p` and `s` are, the greater the speed-up can potentially be.
 While the factor `p` depends on the actual algorithm we are using to solve the problem,
 the factor `s` will depend on how we choose to implement the parallelism and the
 hardware our code is running on.  The torch cluster contains both CPU and GPU
@@ -353,32 +353,40 @@ kinds of problems.  This is a much more complicated subject, that we will
 encourage readers to pursue once they feel like they have mastered the basics
 present here.
 
-### Using partitioning to paralleize the random number generation
+### Using partitioning to parallelize the random number generation
 We can use partitioning to parallelize the random number generation.  Typically,
 we will limit the number of partitions to be the same as the number of cores
 that are available on the CPU.  Using the `multiprocessing` module, we can
 re-write the `estimate_pi` function as:
 
 ```python3
-def pi_partition(args: tuple[int, int]) -> float:
+from multiprocessing import cpu_count, Pool
+
+master_seed = np.random.SeedSequence(2017)
+child_seeds = master_seed.spawn(cpu_count())
+
+
+def pi_partition(args: tuple[int, int, int]) -> float:
     """ Generate random points inside a unit square centered at (0.5, 0.5)
         and count how many lie inside a unit circle centered at (0, 0).
 
     Args:
-        args: tuple containig the total number of points to use and the
-              number of points to process per chunk to control memory size.
+        args: tuple containig the total number of points to use, the
+              number of points to process per chunk to control memory size,
+              and a unique random number generator seed.
 
     Returns:
         The total number of points that lie inside the unit circle.
     """
-    num_points, chunk_size = args
+    num_points, chunk_size, seed = args
     num_chunks = int(num_points / chunk_size)
     inside_total = 0
+    rng = np.random.default_rng(seed)
 
     for _ in range(num_chunks):
         # Pick random (x, y) points inside a unit square centered at (0.5, 0.5).
-        x = np.float32(np.random.uniform(size=chunk_size))
-        y = np.float32(np.random.uniform(size=chunk_size))
+        x = np.float32(rng.uniform(size=chunk_size))
+        y = np.float32(rng.uniform(size=chunk_size))
 
         # Count how many (x, y) points are inside a unit circle centered at (0, 0).
         # Here, np.where returns a single element tuple containing an array of
@@ -400,16 +408,19 @@ def estimate_pi(num_points: int, num_cores: int, chunk_size: int) -> float:
     Returns:
         The estimated value of pi.
     """
-    partitions = [(int(num_points / num_cores), chunk_size)] * num_cores
+    partitions = [
+        (int(num_points / num_cores), chunk_size, child_seeds[x]) for x in range(num_cores)
+    ]
     with Pool(processes=num_cores) as pool:
         counts = pool.map(pi_partition, partitions)
-    return 4.0 * sum(counts) / sum([x[0] for x in partitions])
+    return 4.0 * sum(counts) / (int(partitions[0][0] / chunk_size) * chunk_size * num_cores)
 ```
 
 Here, `partitions` is a list of tuples that defines how many points each CPU core
-will process.  The `pool.map` calls the `pi_partition` function in
-parallel on `num_cores` CPU cores simultaneously.  Each core's result
-is stored in the `counts` list, which is then summed to get the estimated
+will process.  To improve the accuracy of the computation, a unique seed for the
+random number generation is also given to each process.  The `pool.map` function
+calls the `pi_partition` function in parallel on `num_cores` CPU cores simultaneously.
+Each core's result is stored in the `counts` list, which is then summed to get the estimated
 value of pi.  The full script (let's call it `multi_pi.py`) would look like:
 
 ```python3
@@ -419,28 +430,31 @@ from argparse import ArgumentParser
 from multiprocessing import cpu_count, Pool
 import numpy as np
 
-np.random.seed(2017)
+master_seed = np.random.SeedSequence(2017)
+child_seeds = master_seed.spawn(cpu_count())
 
 
-def pi_partition(args: tuple[int, int]) -> float:
+def pi_partition(args: tuple[int, int, int]) -> float:
     """ Generate random points inside a unit square centered at (0.5, 0.5)
         and count how many lie inside a unit circle centered at (0, 0).
 
     Args:
-        args: tuple containig the total number of points to use and the
-              number of points to process per chunk to control memory size.
+        args: tuple containig the total number of points to use, the
+              number of points to process per chunk to control memory size,
+              and a unique random number generator seed.
 
     Returns:
         The total number of points that lie inside the unit circle.
     """
-    num_points, chunk_size = args
+    num_points, chunk_size, seed = args
     num_chunks = int(num_points / chunk_size)
     inside_total = 0
+    rng = np.random.default_rng(seed)
 
     for _ in range(num_chunks):
         # Pick random (x, y) points inside a unit square centered at (0.5, 0.5).
-        x = np.float32(np.random.uniform(size=chunk_size))
-        y = np.float32(np.random.uniform(size=chunk_size))
+        x = np.float32(rng.uniform(size=chunk_size))
+        y = np.float32(rng.uniform(size=chunk_size))
 
         # Count how many (x, y) points are inside a unit circle centered at (0, 0).
         # Here, np.where returns a single element tuple containing an array of
@@ -462,10 +476,12 @@ def estimate_pi(num_points: int, num_cores: int, chunk_size: int) -> float:
     Returns:
         The estimated value of pi.
     """
-    partitions = [(int(num_points / num_cores), chunk_size)] * num_cores
+    partitions = [
+        (int(num_points / num_cores), chunk_size, child_seeds[x]) for x in range(num_cores)
+    ]
     with Pool(processes=num_cores) as pool:
         counts = pool.map(pi_partition, partitions)
-    return 4.0 * sum(counts) / sum([x[0] for x in partitions])
+    return 4.0 * sum(counts) / (int(partitions[0][0] / chunk_size) * chunk_size * num_cores)
 
 
 def main() -> None:
@@ -539,7 +555,7 @@ that is very close to the serial version.  Comparing the real and user times
 to the ones we measured for the serial version reveals that the real time
 has decreased from 14s to 5.5s.
 
-## Using multiple CPUs
+## Using CPUs from multiple nodes
 In the previous section, we showed how multiple CPU cores can be used in parallel
 to help accelerate code execution.  But how would we use CPUs on multiple nodes
 at the same time?
@@ -563,10 +579,10 @@ from argparse import ArgumentParser
 from mpi4py import MPI
 import numpy as np
 
-communicator = MPI.COMM_WORLD
-rank = communicator.Get_rank()
-size = communicator.Get_size()
-np.random.seed(2017 + rank)
+communicator = MPI.COMM_WORLD  # Get the default communicator
+rank = communicator.Get_rank()  # Query the communicator to get this process's index.
+size = communicator.Get_size()  # Query the communicator to get the total number of processes.
+np.random.seed(2017 + rank)  # Give each rank its own unique random number generator seed.
 
 def estimate_pi(num_points: int, chunk_size: int) -> float:
     """ Estimate the value of pi.
@@ -635,15 +651,30 @@ if __name__ == "__main__":
     main()
 ```
 
-These 4 lines will be very instrumental throughout the entire MPI program. The entire
-MPI software stack builds upon the notion of a communicator. Here, we see the
-`MPI.COMM_WORLD` communicator by which all processes that are created talk to each
-other. We will use it as a hub to initiate communications among all participating
-processes. Subsequently, we ask `comm` how many participants are connected by
-calling `comm.Get_size()`. Then we’ll ask the communicator, what rank the current
-process is by calling `comm.Get_rank()`.
+The `MPI` library manages a collection of processes.  This collection is called
+a "communicator".  Each process has its own distinct memory space (i.e., memory
+is not shared between processes like it can be when using OpenMP threads).  The
+total number of processes in the communicator (i.e., its "size") is configured by
+the user at runtime.  Each process in a communicator is given a unique index called
+its "rank".  Each rank can query the communicator for its index value and the
+communicators total size.
 
-Let's submit this MPI job to the scheduler.  We need to update the submission script as follows:
+Ranks can communicate using their unique indices.  MPI provides functions that
+can perform point-to-point communication between two ranks ("sends" and "receives"),
+as well as collective communication ("all-to-one", "one-to-all", and "all-to-all").
+Typically a single rank (here taken to be rank with the unique index `0`) is
+designated as the "root" and given special responsibilities.  In our example,
+only the root rank (i.e., `rank == 0`) parses the command line arguments.  It
+then "scatters" information about the problem size to all other non-root
+ranks, and finally "gathers" all intermediate results from all the other
+ranks before finally computing our estimate of pi.  Please note that
+sending messages between ranks is not instant - increased code performance
+will only occur when the speed up gained from performing the work in parallel
+outweights the communication costs.  Optimizing communication between ranks
+is usually a significant consideration in real-world MPI applications.
+
+Let's submit this MPI job to the scheduler.  We need to update the submission
+script as follows:
 ```bash
 #!/bin/bash
 #SBATCH --account=torch_pr_xxx_xxx
@@ -659,5 +690,21 @@ time srun --mpi=pmi2 python3 mpi_pi.py
 ```
 
 Here, we are running on eight CPU cores on two different nodes (for a total of 16 processes
-running simultaneously).  Note that we need to launch the job using `srun`.
+running simultaneously).  Note that we need to launch the job using `srun`.  Once this
+script is submitted and runs, it will produce an output file containing:
+
+```bash
+[mpi version] required memory {memuse_MB(args.s):.3f} MB per rank
+[{size} ranks] pi is {result} from {args.n} samples
+
+real
+user
+sys
+```
+
+We can see that implementing MPI and running on 16 cores has improved our scripts from
+14s down to 6s.  By adjusting our submission script, we can now scale our application
+up as needed to 10, 100s, and even 1000+ ranks if desired by using more nodes.  We can
+also start to tackle new, larger problems whose datasets do not fit into a single node's
+RAM.
 
