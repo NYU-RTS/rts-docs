@@ -5,7 +5,7 @@ This part of the tutorial is derived from
 but has been updated to specifically target NYU's torch HPC cluster.
 :::
 
-NYU's torch high-performance computing (HPC) cluster is used for computionally
+NYU's torch high-performance computing (HPC) cluster is used for computationally
 heavy, scalable, parallel calculations, and large-scale data processing and analysis.
 This tutorial introduces users to the core principles of parallel programming.
 
@@ -41,7 +41,7 @@ $ module avail anaconda3
    anaconda3/2025.06    anaconda3/2026.07
 ```
 
-Loading one of these modules will update your `$PATH` and other revelant environment
+Loading one of these modules will update your `$PATH` and other relevant environment
 variables, giving you access to an updated version of `python3` and many pre-installed
 packages like `numpy`, `scipy`, `dask`, `mpi4py`, etc.
 
@@ -87,7 +87,7 @@ The algorithm works by:
 -   Counting how many of the (x, y) points lie inside the quarter of the unit circle
     centered at (0, 0).
 -   Computing pi as 4 times the ratio of how many points are inside the unit circle
-    to the total number of points (pi = 4 * num_inside_points / num_total_points)
+    to the total number of points (`pi = 4 * num_inside_points / num_total_points`)
 
 To start, we will implement this algorithm in a serial fashion designed to run
 on only a single CPU core:
@@ -197,13 +197,13 @@ sys	0m0.050s
 
 Unfortunately, this application does not run very quickly.  The `time` command line
 utility measures the total real time that the application takes to run (i.e, the time a stop
-watch would read if it was used to time the progam's execution time).  It also
-reports the amount of time spent in this script's functions ("user")
-and the total time spent making system ("sys") calls.  Fortunately, we can
+watch would read if it was used to time the program's execution time).  It also
+reports the amount of time spent in this script's functions (`user`)
+and the total time spent making system (`sys`) calls.  Fortunately, we can
 parallelize this algorithm so that it can exploit more of the cores available
 on each CPU.
 
-### Profilers
+### Profiling
 :::warning[Always measure before performing optimization!]
 
 Before attempting to accelerate an application, it is very important to measure
@@ -322,7 +322,7 @@ The profiler shows that the majority of the time is spent in two functions:
 `np.random.uniform` and `np.where`.  Let's look into ways we can parallelize
 the random number generation calls.
 
-## Parallel Estimation of Pi for Pedestrians
+## Parallel Estimation of Pi
 Generating random numbers for `x` and `y` are independent tasks (i.e., they do not
 depend upon each other).  This independence is known as data parallelism and
 makes them a prime candidate for parallelization.  One way to parallelize these
@@ -330,7 +330,7 @@ tasks is by using Python 3's built-in `multiprocessing` module, which
 allows us to create a pool of workers that can each work in parallel
 (i.e., at the same time) on independent tasks.
 
-### Predictin parallel performance
+### Predicting Parallel Performance
 Amdahl's law describes how to calculate how fast a program with a fixed problem size
 can become when parallelized.  The theoretical speed-up factor (`S`) of a program
 can be estimated using the formula `S = 1 / [1 - p + (p / s)]`,
@@ -353,7 +353,7 @@ kinds of problems.  This is a much more complicated subject, that we will
 encourage readers to pursue once they feel like they have mastered the basics
 present here.
 
-### Using partitioning to parallelize the random number generation
+### Using Partitioning to Parallelize the Random Number Generation
 We can use partitioning to parallelize the random number generation.  Typically,
 we will limit the number of partitions to be the same as the number of cores
 that are available on the CPU.  Using the `multiprocessing` module, we can
@@ -523,8 +523,8 @@ if __name__ == "__main__":
     main()
 ```
 
-### Measuring the parallel implementation's performance.
-We can modify our submission script to now target 8 cpu cores instead of 1:
+### Measuring the Parallel Implementation's Performance.
+We can modify our submission script to now target 8 CPU cores instead of 1:
 
 ```bash
 #!/bin/bash
@@ -555,13 +555,13 @@ that is very close to the serial version.  Comparing the real and user times
 to the ones we measured for the serial version reveals that the real time
 has decreased from 14s to 5.5s.
 
-## Using CPUs from multiple nodes
+## Using CPUs From Multiple Nodes
 In the previous section, we showed how multiple CPU cores can be used in parallel
 to help accelerate code execution.  But how would we use CPUs on multiple nodes
 at the same time?
 
-### Distributing computations among CPUs using MPI
-Message Passsing Interface (MPI) is a software library that allows distributed
+### Distributing Computations Among CPUs Using MPI
+Message Passing Interface (MPI) is a software library that allows distributed
 memory architectures (like CPUs on different nodes in a computing cluster that
 have their own distinct RAM) to coordinate work by communicating with one
 another.  By passing messages back and forth, work can be performed in parallel
@@ -670,7 +670,7 @@ ranks, and finally "gathers" all intermediate results from all the other
 ranks before finally computing our estimate of pi.  Please note that
 sending messages between ranks is not instant - increased code performance
 will only occur when the speed up gained from performing the work in parallel
-outweights the communication costs.  Optimizing communication between ranks
+outweighs the communication costs.  Optimizing communication between ranks
 is usually a significant consideration in real-world MPI applications.
 
 Let's submit this MPI job to the scheduler.  We need to update the submission
