@@ -12,6 +12,7 @@ An active allocation in the HPC projects portal is needed to submit any jobs on 
 You can submit two different types of SLURM jobs on the Torch cluster:
 -   batch jobs that require writing and submitting a submission script that the scheduler will execute on your behalf.
 -   interactive jobs that give you access to a shell so that you can work interactively.
+
 To submit a batch job, first write a submission script like the one shown in the
 next section and then submit it to the scheduler using the `sbatch` command:
 ```bash
