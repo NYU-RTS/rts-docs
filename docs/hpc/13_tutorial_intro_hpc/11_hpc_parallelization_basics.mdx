@@ -93,7 +93,7 @@ The algorithm works by:
 
 To start, we will implement this algorithm in a serial fashion designed to run
 on only a single CPU core:
-```python3
+```python
 """ Estimate pi using a basic serial algorithm. """
 
 from argparse import ArgumentParser
@@ -219,7 +219,7 @@ most likely include similar profiling utilities.  Some examples are:
 To use the profiler, we must add a couple new imports and few new lines of code.
 At the top of the script, import these two packages:
 
-```python3
+```python
 import cProfile
 import pstats
 ```
@@ -227,7 +227,7 @@ import pstats
 We will start by profiling the `main` function.  Modify the bottom of the script to
 look like this:
 
-```python3
+```python
 if __name__ == "__main__":
     with cProfile.Profile() as profile:
         main()
@@ -262,7 +262,7 @@ Torch does not have `line_profiler` installed by default, but this tutorial
 will show what its output looks like in case it is added in the future.
 To get line level profiling, we will decorate the `estimate_pi` function:
 
-```python3
+```python
 from line_profiler import profile
 
 @profile
@@ -361,7 +361,7 @@ we will limit the number of partitions to be the same as the number of cores
 that are available on the CPU.  Using the `multiprocessing` module, we can
 re-write the `estimate_pi` function as:
 
-```python3
+```python
 from multiprocessing import cpu_count, Pool
 
 master_seed = np.random.SeedSequence(2017)
@@ -425,7 +425,7 @@ calls the `pi_partition` function in parallel on `num_cores` CPU cores simultane
 Each core's result is stored in the `counts` list, which is then summed to get the estimated
 value of pi.  The full script (let's call it `multi_pi.py`) would look like:
 
-```python3
+```python
 """ Estimate pi using a basic algorithm. """
 
 from argparse import ArgumentParser
@@ -573,7 +573,7 @@ python package allows us to easily scale python scripts across multiple
 nodes, allowing us to use much larger numbers of CPU cores simultaneously.
 Let's implement `mpi4py` in our estimation of pi as follows:
 
-```python3
+```python
 """ Estimate pi using a basic serial algorithm. """
 
 from argparse import ArgumentParser
