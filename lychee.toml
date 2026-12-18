@@ -5,7 +5,7 @@
 user_agent = "NYU-RTS-docs-linkcheck/1.0 (+https://github.com/NYU-RTS/rts-docs)"
 
 max_retries = 3
-timeout = 30
+timeout = 60
 
 # 429 means rate-limited, not dead.
 accept = ["100..=103", "200..=299", "429"]
