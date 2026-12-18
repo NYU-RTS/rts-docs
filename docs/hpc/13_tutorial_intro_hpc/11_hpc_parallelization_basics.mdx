@@ -98,6 +98,8 @@ on only a single CPU core:
 """ Estimate pi using a basic serial algorithm. """
 
 from argparse import ArgumentParser
+from time import time
+
 import numpy as np
 
 np.random.seed(2017)
@@ -130,6 +132,9 @@ def estimate_pi(num_points: int, chunk_size: int) -> float:
 
 
 def main() -> None:
+    # Get script's start time.
+    starting_time = time()
+
     # Parse command line args.
     parser = ArgumentParser(description="Estimate Pi using a Monte Carlo method.")
     parser.add_argument(
@@ -153,6 +158,9 @@ def main() -> None:
     print(f"[serial version] required memory {memuse_MB(args):.3f} MB")
     print(f"[serial version] pi is {estimate_pi(args.n, args.s)} from {args.n} samples")
 
+    # Get the script's runtime.
+    print(f"[serial version] took {time() - starting_time} seconds.")
+
 
 if __name__ == "__main__":
     main()
@@ -174,7 +182,7 @@ core on the Torch compute nodes, we also need to write a slurm submission script
 #SBATCH --time 00:05:00
 
 module load anaconda3/2026.07
-time python3 serial_pi.py -n 1000000000
+python3 serial_pi.py -n 1000000000
 ```
 
 This submission script requests one CPU core from one of Torch's CPU nodes
@@ -191,17 +199,13 @@ will produce an output file that looks similar to this:
 ```bash
 [serial version] required memory 2.289 MB
 [serial version] pi is 3.141573492 from 1000000000 samples
-
-real	0m13.897s
-user	0m11.876s
-sys	0m0.050s
+[serial version] took 13.039322137832642 seconds.
 ```
 
-Unfortunately, this application does not run very quickly.  The `time` command line
-utility measures the total real time that the application takes to run (i.e, the time a stop
-watch would read if it was used to time the program's execution time).  It also
-reports the amount of time spent in this script's functions (`user`)
-and the total time spent making system (`sys`) calls.  Fortunately, we can
+Unfortunately, this application does not run very quickly.  Using python's built
+in `time` package, we find that the total real time that the application takes
+to run (i.e, the time a stop watch would read if it was used to time the
+program's execution time) is about 13 seconds.  Fortunately, we can
 parallelize this algorithm so that it can exploit more of the cores available
 on each CPU.
 
@@ -434,6 +438,8 @@ value of pi.  The full script (let's call it `multi_pi.py`) would look like:
 
 from argparse import ArgumentParser
 from multiprocessing import cpu_count, Pool
+from time import time
+
 import numpy as np
 
 master_seed = np.random.SeedSequence(2017)
@@ -491,6 +497,9 @@ def estimate_pi(num_points: int, num_cores: int, chunk_size: int) -> float:
 
 
 def main() -> None:
+    # Get script's start time.
+    starting_time = time()
+
     # Parse command line args.
     parser = ArgumentParser(description="Estimate Pi using a Monte Carlo method.")
     parser.add_argument(
@@ -524,6 +533,9 @@ def main() -> None:
     print(f"[parallel version] required memory {memuse_MB(args):.3f} MB")
     print(f"[using {num_cores:3d} cores ] pi is {my_pi} from {args.n} samples")
 
+    # Get the script's runtime.
+    print(f"[parallel version] took {time() - starting_time} seconds.")
+
 
 if __name__ == "__main__":
     main()
@@ -541,7 +553,7 @@ We can modify our submission script to now target 8 CPU cores instead of 1:
 #SBATCH --time 00:05:00
 
 module load anaconda3/2026.07
-time python3 multi_pi.py -n 1000000000 -c 8
+python3 multi_pi.py -n 1000000000 -c 8
 ```
 
 Submitting our parallel implementation gives output that now looks like:
@@ -549,16 +561,13 @@ Submitting our parallel implementation gives output that now looks like:
 ```bash
 [parallel version] required memory 18.311 MB
 [using   8 cores ] pi is 3.14142568 from 1000000000 samples
-
-real	0m5.553s
-user	0m0.111s
-sys	0m0.043s
+[parallel version] took 4.277872323989868 seconds.
 ```
 
 If implemented correctly, the parallel version should give an estimate of pi
-that is very close to the serial version.  Comparing the real and user times
-to the ones we measured for the serial version reveals that the real time
-has decreased from 14s to 5.5s.
+that is very close to the serial version.  Comparing the real time
+to what we measured for the serial version reveals that the real time
+has decreased from about 13 seconds to about 4 seconds.
 
 ## Using CPUs From Multiple Nodes
 In the previous section, we showed how multiple CPU cores can be used in parallel
@@ -581,6 +590,8 @@ Let's implement `mpi4py` in our estimation of pi as follows:
 """ Estimate pi using a basic serial algorithm. """
 
 from argparse import ArgumentParser
+from time import time
+
 from mpi4py import MPI
 import numpy as np
 
@@ -625,6 +636,9 @@ def estimate_pi(num_points: int, chunk_size: int) -> float:
 
 def main() -> None:
     if rank == 0:
+        # Get script's start time.
+        starting_time = time()
+
         # Parse command line args.
         parser = ArgumentParser(description="Estimate Pi using a Monte Carlo method.")
         parser.add_argument(
@@ -649,6 +663,9 @@ def main() -> None:
 
         print(f"[mpi version] required memory {memuse_MB(args.s):.3f} MB per rank")
         print(f"[{size} ranks] pi is {result} from {args.n} samples")
+
+        # Get the script's runtime.
+        print(f"[mpi version] took {time() - starting_time} seconds.")
     else:
         estimate_pi(0, 0)
 
@@ -691,7 +708,7 @@ script as follows:
 
 module load anaconda3/2026.07
 module load openmpi/gcc/5.0.9
-srun --mpi=pmi2 time python3 mpi_pi.py
+srun --mpi=pmi2 python3 mpi_pi.py
 ```
 
 Here, we are running on eight CPU cores on two different nodes (for a total of 16 processes
@@ -701,15 +718,12 @@ script is submitted and runs, it will produce an output file containing:
 ```bash
 [mpi version] required memory 2.289 MB per rank
 [16 ranks] pi is 3.141617972 from 1000000000 samples
-
-real	0m9.305s
-user	0m0.013s
-sys	0m0.008s
+[mpi version] took 4.28827166557312 seconds.
 ```
 
 We can see that implementing MPI and running on 16 cores has reduced our script's runtime from
-about 14s down to about 9s.  By adjusting our submission script, we can now scale our application
-up as needed to 10, 100s, and even 1000+ ranks if desired by using more nodes.  We can
-also start to tackle new, larger problems whose datasets do not fit into a single node's
-RAM.
+about 13 seconds down to about 4 seconds.  By adjusting our submission script, we can
+now scale our application up as needed to 10s, 100s, and even 1000s of ranks if desired
+by using more nodes.  We can also start to tackle new, larger problems whose datasets
+do not fit into a single node's RAM.
 
