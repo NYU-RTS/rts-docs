@@ -691,7 +691,7 @@ script as follows:
 
 module load anaconda3/2026.07
 module load openmpi/gcc/5.0.9
-time srun --mpi=pmi2 python3 mpi_pi.py
+srun --mpi=pmi2 time python3 mpi_pi.py
 ```
 
 Here, we are running on eight CPU cores on two different nodes (for a total of 16 processes
