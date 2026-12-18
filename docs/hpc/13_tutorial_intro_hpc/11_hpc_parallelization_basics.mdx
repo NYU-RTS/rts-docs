@@ -18,6 +18,8 @@ programming languages and domains.
 This tutorial guides you through the basics of parallelizing a simple computational
 code on the Torch HPC cluster.  If you are already comfortable with using Slurm and
 have written parallel applications before, this tutorial may be too introductory.
+Other tutorials on topics like
+[machine learning and AI are also available](../08_ml_ai_hpc/01_intro.md).
 All feedback is welcome.
 :::
 
@@ -168,15 +170,14 @@ core on the Torch compute nodes, we also need to write a slurm submission script
 #SBATCH --cpus-per-task=1
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --partition=cpu_short
 #SBATCH --time 00:05:00
 
 module load anaconda3/2026.07
 time python3 serial_pi.py -n 1000000000
 ```
 
-This submission script requests one CPU core from one node of Torch's `cpu_short`
-partition for five minutes.  Please update the account `torch_pr_xxx_xxx` with
+This submission script requests one CPU core from one of Torch's CPU nodes
+for five minutes.  Please update the account `torch_pr_xxx_xxx` with
 an account that you have access to.  Saving this script as `submit-serial.sh`
 and submitting it to the scheduler:
 
@@ -351,7 +352,8 @@ nodes.  For the sake of this tutorial, we will only focus on the CPU nodes.
 But please be aware that GPUs can greatly accelerate computation for certain
 kinds of problems.  This is a much more complicated subject, that we will
 encourage readers to pursue once they feel like they have mastered the basics
-present here.
+present here.  Information on using GPUs to leverage machine learning and
+AI can be found [here](../08_ml_ai_hpc/01_intro.md).
 
 ### Using Partitioning to Parallelize the Random Number Generation
 We can use partitioning to parallelize the random number generation.  Typically,
@@ -532,7 +534,6 @@ We can modify our submission script to now target 8 CPU cores instead of 1:
 #SBATCH --cpus-per-task=8
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --partition=cpu_short
 #SBATCH --time 00:05:00
 
 module load anaconda3/2026.07
@@ -583,6 +584,7 @@ communicator = MPI.COMM_WORLD  # Get the default communicator
 rank = communicator.Get_rank()  # Query the communicator to get this process's index.
 size = communicator.Get_size()  # Query the communicator to get the total number of processes.
 np.random.seed(2017 + rank)  # Give each rank its own unique random number generator seed.
+
 
 def estimate_pi(num_points: int, chunk_size: int) -> float:
     """ Estimate the value of pi.
@@ -657,7 +659,7 @@ is not shared between processes like it can be when using OpenMP threads).  The
 total number of processes in the communicator (i.e., its "size") is configured by
 the user at runtime.  Each process in a communicator is given a unique index called
 its "rank".  Each rank can query the communicator for its index value and the
-communicators total size.
+communicator's total size.
 
 Ranks can communicate using their unique indices.  MPI provides functions that
 can perform point-to-point communication between two ranks ("sends" and "receives"),
@@ -681,7 +683,6 @@ script as follows:
 #SBATCH --cpus-per-task=1
 #SBATCH --nodes=2
 #SBATCH --ntasks-per-node=8
-#SBATCH --partition=cpu_short
 #SBATCH --time 00:05:00
 
 module load anaconda3/2026.07
@@ -694,16 +695,16 @@ running simultaneously).  Note that we need to launch the job using `srun`.  Onc
 script is submitted and runs, it will produce an output file containing:
 
 ```bash
-[mpi version] required memory {memuse_MB(args.s):.3f} MB per rank
-[{size} ranks] pi is {result} from {args.n} samples
+[mpi version] required memory 2.289 MB per rank
+[16 ranks] pi is 3.141617972 from 1000000000 samples
 
-real
-user
-sys
+real	0m9.305s
+user	0m0.013s
+sys	0m0.008s
 ```
 
 We can see that implementing MPI and running on 16 cores has improved our scripts from
-14s down to 6s.  By adjusting our submission script, we can now scale our application
+about 14s down to about 9s.  By adjusting our submission script, we can now scale our application
 up as needed to 10, 100s, and even 1000+ ranks if desired by using more nodes.  We can
 also start to tackle new, larger problems whose datasets do not fit into a single node's
 RAM.
