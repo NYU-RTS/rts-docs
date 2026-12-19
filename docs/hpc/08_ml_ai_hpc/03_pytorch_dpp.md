@@ -23,7 +23,7 @@ The single-program, multiple data (SPMD) paradigm is used. That is, the model is
 If you would like more background then read through these PyTorch pages:
 
 -   [Getting Started with Distributed Data Parallel](https://pytorch.org/tutorials/intermediate/ddp_tutorial.html)  
--   [See the docs on DPP](https://pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html)  
+-   [See the docs on DDP](https://pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html)  
 
 Here are some webpages and videos:
 
@@ -55,7 +55,7 @@ model = Net().to(device)
 optimizer = optim.Adadelta(model.parameters(), lr=args.lr)
 ```
 
-For multi-GPU training with DPP:
+For multi-GPU training with DDP:
 
 ```python
 model = Net().to(local_rank)
@@ -69,13 +69,13 @@ One also needs to ensure that a different batch is sent to each GPU:
 
 ```
 train_sampler = torch.utils.data.distributed.DistributedSampler(dataset1, num_replicas=world_size, rank=rank)
-    train_loader = torch.utils.data.DataLoader(dataset1, batch_size=args.batch_size, sampler=train_sampler, \
-                                               num_workers=int(os.environ["SLURM_CPUS_PER_TASK"]), pin_memory=True)
+train_loader = torch.utils.data.DataLoader(dataset1, batch_size=args.batch_size, sampler=train_sampler, \
+                                           num_workers=int(os.environ["SLURM_CPUS_PER_TASK"]), pin_memory=True)
 ```
 
 ## Simple DDP Script
 
-The following can be used as a simple use case of DPP:
+The following can be used as a simple use case of DDP:
 
 ```python
 import os
@@ -135,7 +135,7 @@ srun python myscript.py
 The Python interpreter will be launched 8 times (2 x 4) and each of the 8 tasks will have a different value of `SLURM_PROCID` from
  the set 0, 1, 2, 3, 4, 5, 6, 7.
 
-Below is a full Slurm script for using DDP for Della (GPU) where there are 2 GPUs per node:
+Below is a full Slurm script for using DDP where there are 2 GPUs per node:
 
 **run-full.SBATCH:**
 ```bash
@@ -153,7 +153,6 @@ module purge
 export MASTER_ADDR=$(hostname)
 export MASTER_PORT=12345
 export WORLD_SIZE=$SLURM_NTASKS
-export RANK=$SLURM_PROCID
 
 srun singularity exec --nv \
 	    --overlay /scratch/NetID/pytorch-example/my_pytorch.ext3:ro \
@@ -167,7 +166,7 @@ This uses the overlay file for PyTorch we created in [Singularity with Conda](..
 
 ### Job Arrays
 
-For a job array, all jobs of the array have the same value of `SLURM_JOBID`. Because of this, it is wise to modify `MASTER_PORT`. 
+All tasks in a job array share the same `SLURM_ARRAY_JOB_ID`. Each task has its own `SLURM_JOB_ID` and an array index (`SLURM_ARRAY_TASK_ID`). To avoid port conflicts when multiple DDP jobs use the same master node at the same time, choose a different `MASTER_PORT` for each job.
 Here is one possibility:
 
 ```
@@ -233,8 +232,7 @@ echo "MASTER_ADDR="$MASTER_ADDR
 srun singularity exec --nv \
 	    --overlay /scratch/NetID/pytorch-example/my_pytorch.ext3:ro \
 	    /scratch/work/public/singularity/cuda12.1.1-cudnn8.9.0-devel-ubuntu22.04.2.sif\
-	    /bin/bash -c "source /ext3/env.sh; python download_data.py; python mnist_classify_ddp.py --epoch
-s=2"
+	    /bin/bash -c "source /ext3/env.sh; python download_data.py; python mnist_classify_ddp.py --epochs=2"
 ```
 
 The script above uses 2 nodes with 2 tasks per node and therefore 2 GPUs per node. This yields a total of 4 processes and each process can use 8 CPU-cores for data loading. An allocation of 4 GPUs is substantial so the queue time may be long. In all cases make sure that the GPUs are being used efficiently by monitoring the [GPU utilization](https://researchcomputing.princeton.edu/support/knowledge-base/gpu-computing).
@@ -331,8 +329,6 @@ def main():
                         help='learning rate (default: 1.0)')
     parser.add_argument('--gamma', type=float, default=0.7, metavar='M',
                         help='Learning rate step gamma (default: 0.7)')
-    parser.add_argument('--no-cuda', action='store_true', default=False,
-                        help='disables CUDA training')
     parser.add_argument('--dry-run', action='store_true', default=False,
                         help='quickly check a single pass')
     parser.add_argument('--seed', type=int, default=1, metavar='S',
@@ -342,18 +338,16 @@ def main():
     parser.add_argument('--save-model', action='store_true', default=False,
                         help='For Saving the current Model')
     args = parser.parse_args()
-    use_cuda = not args.no_cuda and torch.cuda.is_available()
 
     torch.manual_seed(args.seed)
     
     train_kwargs = {'batch_size': args.batch_size}
     test_kwargs = {'batch_size': args.test_batch_size}
-    if use_cuda:
-        cuda_kwargs = {'num_workers': int(os.environ["SLURM_CPUS_PER_TASK"]),
-                       'pin_memory': True,
-                       'shuffle': True}
-        train_kwargs.update(cuda_kwargs)
-        test_kwargs.update(cuda_kwargs)
+    cuda_kwargs = {'num_workers': int(os.environ["SLURM_CPUS_PER_TASK"]),
+                   'pin_memory': True,
+                   'shuffle': True}
+    train_kwargs.update(cuda_kwargs)
+    test_kwargs.update(cuda_kwargs)
 
     transform=transforms.Compose([
         transforms.ToTensor(),
@@ -389,6 +383,7 @@ def main():
 
     scheduler = StepLR(optimizer, step_size=1, gamma=args.gamma)
     for epoch in range(1, args.epochs + 1):
+        train_sampler.set_epoch(epoch)
         train(args, ddp_model, local_rank, train_loader, optimizer, epoch)
         if rank == 0: test(ddp_model, local_rank, test_loader)
         scheduler.step()
@@ -431,4 +426,4 @@ Execute the commands below to run the example above:
 
 ## Memory Issues
 
-Use `gradient_as_bucket_view=True` when making the DDP model to decrease the required memory by 1/3.
+Set `gradient_as_bucket_view=True` when initializing the DDP model to reduce peak memory usage.

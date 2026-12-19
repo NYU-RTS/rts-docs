@@ -18,8 +18,8 @@ You can watch a [video](https://www.youtube.com/watch?v=wqTgM-Wq4YY&t=296s) that
 
 ## Step 1: Create a Working Directory
 ```bash
-[NetID@log-1 ~]$ mkdir -p /scratch/NetID/pytorych_examples/pytorch_single_gpu
-[NetID@log-1 ~]$ cd /scratch/NetID/pytorych_examples/pytorch_single_gpu
+[NetID@log-1 ~]$ mkdir -p /scratch/NetID/pytorch_examples/pytorch_single_gpu
+[NetID@log-1 ~]$ cd /scratch/NetID/pytorch_examples/pytorch_single_gpu
 ```
 
 ## Step 2: Create PyTorch Overlay File
@@ -40,7 +40,7 @@ Singularity> exit
 [NetID@log-1 ~]$
 ```
 
-## Stop 3: Get the Training Data
+## Step 3: Get the Training Data
 Save the following as the file `download_data.py` in your working directory:
 ```python
 import torchvision
@@ -247,7 +247,7 @@ srun singularity exec --nv \
 	    /bin/bash -c "source /ext3/env.sh; kernprof -o ${SLURM_JOBID}.lprof -l mnist_classify.py --epochs=3"
 ```
 
-Finally, submit the job while specifying the reservation:
+Finally, submit the job:
 
 ```bash
 [NetID@log-1 pytorch_single_gpu]$ sbatch single_gpu.slurm
@@ -330,7 +330,7 @@ One technique that was discussed in the [Princeton Performance Tuning Guide](htt
 In `mnist_classify.py`, change `num_workers` from 1 to 8. And then in `single_gpu.slurm` change `--cpus-per-task` from 1 to 8. Then run the script again and note the speed-up:
 
 ```
-[NetID@log-1 pytorch_single_gpu]$ sbatch job.slurm
+[NetID@log-1 pytorch_single_gpu]$ sbatch single_gpu.slurm
 ```
 
 How did the profiling data change? Watch the [video](https://www.youtube.com/watch?v=wqTgM-Wq4YY&t=296s) for the solution. For consistency between the Slurm script and PyTorch script, one can use:
@@ -342,7 +342,7 @@ import os
 ...
 ```
 
-Several environment variables are set in the Slurm script. These can be referenced by the PyTorch script as demonstrated above. To see all of the available environment variables that are set in the Slurm script, add this line to `job.slurm`:
+Several environment variables are set in the Slurm script. These can be referenced by the PyTorch script as demonstrated above. To see all of the available environment variables that are set in the Slurm script, add this line to `single_gpu.slurm`:
 
 ```
 printenv | sort
