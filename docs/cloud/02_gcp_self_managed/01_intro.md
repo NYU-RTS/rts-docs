@@ -26,7 +26,7 @@ There are a number of ways you can get started with using GCP in research projec
 -   To start using GCP resources in a research project, request a consultation with the Research Cloud team (via email research-cloud-support@nyu.edu). The Research Cloud team can advise on ways to set up your research project, available discounts, etc.
 -   If a project involves Data Science and Machine Learning, consult with the DS3 team before starting your project on GCP.
 :::warning
-Only projects created by NYU Research Cloud team team are centrally managed and have access to NYU discounts and technical support. These projects use NYU's shared billing accounts, which include negotiated discounts as well as budgets and spend tracking. The are also protected by our considerable security tools.
+Only projects created by NYU Research Cloud team are centrally managed and have access to NYU discounts and technical support. These projects use NYU's shared billing accounts, which include negotiated discounts as well as budgets and spend tracking. The are also protected by our considerable security tools.
 
 Personal projects created yourself using your NYU email (`NetID@nyu.edu`, placed in the `NYU-GCP-Personal-Projects` folder) are **not supported** by RTS, do not qualify for NYU discounts, and must be billed using a personal billing account with a credit card. Official NYU work should **NEVER** be in the `NYU-GCP-Personal-Projects` folder.
 :::
