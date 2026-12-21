@@ -1,6 +1,6 @@
-# Google Compute Engine (GCE)
+# Compute Engine (GCE)
 
-Google Compute Engine (GCE) provides virtual machines (VMs) for research workloads. All GCE VMs provisioned under the NYU organization run on private IPs without external IP addresses (see [Technical FAQ: Networking, Access, and Org Policy Restrictions](03_networking_faq.md)).
+Google Compute Engine (GCE) provides virtual machines (VMs) for research workloads. All GCE VMs provisioned under the NYU organization run on private IPs without external IP addresses (see [Networking & Access FAQ](07_networking_faq.md)).
 
 ## Cost Optimization Best Practices
 

@@ -1,4 +1,4 @@
-# All of Us Researcher Workbench
+# All of Us Workbench
 
 The [All of Us Researcher Workbench](https://support.researchallofus.org/hc/en-us/articles/360039175232-Intro-to-the-All-of-Us-Researcher-Workbench) is a cloud-based platform (built on Terra.bio and Google Cloud) for analyzing *All of Us* research data.
 

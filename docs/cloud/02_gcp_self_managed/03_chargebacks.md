@@ -1,4 +1,4 @@
-# Chargebacks and Prepaid Budgets
+# Chargebacks & Budgets
 
 To provide predictable cloud spending and prevent unexpected overruns while keeping researchers in a centrally supported environment, NYU uses a **managed prepaid chargeback model** for Google Cloud Platform (GCP) projects.
 

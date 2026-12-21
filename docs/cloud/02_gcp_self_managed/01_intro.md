@@ -45,5 +45,5 @@ Please consider the options below and explore other options which may exist for 
 -   [Google Cloud research credits][gcp-credits] and the [Google Cloud Research Credits application][gcp-research-credits-app]
 -   [Gemini API Academic Program][gemini-academic]
 -   [TPU Research Cloud (TRC)][tpu-research-cloud]
--   Departmental funds (prepaid via chartfield; see [Chargebacks and Prepaid Budgets](04_chargebacks.md))
+-   Departmental funds (prepaid via chartfield; see [Chargebacks & Budgets](03_chargebacks.md))
 -   Apply using this form [GCP project request form](https://docs.google.com/forms/d/e/1FAIpQLSfyIxlsqBXtYlVgE8j_MZ1030HKdkTPWphXwwBUM5g6Lhi44w/viewform)

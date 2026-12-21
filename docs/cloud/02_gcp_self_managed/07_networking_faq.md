@@ -1,4 +1,4 @@
-# Technical FAQ: Networking, Access, and Org Policy Restrictions
+# Networking & Access FAQ
 
 ## Why Can't I Assign an External IP Address to a GCE VM?
 
