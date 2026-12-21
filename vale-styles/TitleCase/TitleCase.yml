@@ -18,3 +18,4 @@ exceptions:
   - SSH
   - VPC
   - via
+  - GPUs

@@ -6,8 +6,8 @@ For full policy details, including renewal timelines and budget depletion proced
 
 ## How Prepaid Chargebacks Work
 
-1.  **Estimate and fund your budget:** Estimate your annual GCP spend for the academic year (September 1 – August 31) and provide a valid NYU chartfield string to pre-fund your project budget.
-2.  **Provisioning and guardrails:** RTS provisions your project under the NYU GCP organization with your budget limit applied and configures automated billing alerts so you can track spend as you approach your limit.
+1.  **Estimate and fund your budget:** Estimate your annual GCP spend for the academic year (September 1 – August 31) using the [Google Cloud Pricing Calculator](https://cloud.google.com/products/calculator) and provide a valid NYU chartfield string to pre-fund your project budget.
+2.  **Provisioning and guardrails:** RTS provisions your project under the NYU GCP organization with your budget limit applied and configures automated billing alerts. You can view your budget and track usage in the [Burwood Cloud Billing portal](https://cloudbilling.burwood.com).
 3.  **Mid-year adjustments and renewals:** You can request a budget increase mid-year if your needs grow, and unused funds can be returned before the end of the fiscal year. Active projects renew annually prior to August 31.
 4.  **Budget depletion:** If a project reaches 100% of its prepaid budget, compute resources are suspended until additional funds are added. During suspension, data is retained for a 30-day grace period before permanent deletion.
 
