@@ -4,6 +4,17 @@ To provide predictable cloud spending and prevent unexpected overruns while keep
 
 For full policy details, including renewal timelines and budget depletion procedures, see the [NYU GCP Chargeback Policy](https://docs.google.com/document/d/1gnh2JjRhKoDevPyzX3RbJrP_FLX0l2JwXJqM1CChbvk/edit?tab=t.0#heading=h.dtl6j3gmmj1c).
 
+## How Prepaid Chargebacks Work
+
+1.  **Estimate and fund your budget:** Estimate your annual GCP spend for the academic year (September 1 – August 31) and provide a valid NYU chartfield string to pre-fund your project budget.
+2.  **Provisioning and guardrails:** RTS provisions your project under the NYU GCP organization with your budget limit applied and configures automated billing alerts so you can track spend as you approach your limit.
+3.  **Mid-year adjustments and renewals:** You can request a budget increase mid-year if your needs grow, and unused funds can be returned before the end of the fiscal year. Active projects renew annually prior to August 31.
+4.  **Budget depletion:** If a project reaches 100% of its prepaid budget, compute resources are suspended until additional funds are added. During suspension, data is retained for a 30-day grace period before permanent deletion.
+
+## How to Request a Prepaid Chargeback
+
+To request a prepaid chargeback for a new or existing GCP project, or to add funds to an active project, email [research-cloud-support@nyu.edu](mailto:research-cloud-support@nyu.edu) with your requested budget amount and NYU chartfield string.
+
 ## Why NYU Uses a Prepaid Chargeback Model
 
 -   **Immediate cost savings:** Managed projects automatically receive NYU's negotiated GCP service discounts (15%) and waived data egress fees, which standalone personal or ad-hoc projects do not receive.
