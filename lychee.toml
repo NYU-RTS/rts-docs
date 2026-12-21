@@ -43,6 +43,7 @@ exclude = [
 
   # Block CI runners (403 from GitHub, fine from a browser)
   '^https://www\.hpc-carpentry\.org/',
+  '^https://support\.researchallofus\.org/',
 
   # Rate-limits CI runners (503 / 6h backoff)
   '^https://www\.gutenberg\.org/',

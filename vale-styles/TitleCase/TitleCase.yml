@@ -12,3 +12,10 @@ exceptions:
   - SLURM
   - GPU
   - HPC
+  - FAQ
+  - GCE
+  - IAP
+  - SSH
+  - VPC
+  - via
+  - GPUs
