@@ -340,3 +340,6 @@ Flex-start
 calendar-mode
 VMs
 VM
+IP
+IPs
+subnets
