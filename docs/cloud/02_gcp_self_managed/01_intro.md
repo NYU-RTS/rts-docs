@@ -12,14 +12,12 @@
 
 We facilitate access to Google Cloud Platform (GCP) for your research projects. NYU is a member of the [Internet2 Net+ GCP program][internet2-gcp] that allows for community-negotiated GCP terms that provides NYU researchers with benefits that include, amongst other things, price discounts and [waivers for data egress fees][waive-egress].
 
-In addition to the I2 Net+ GCP benefits, NYU scholars can enjoy significant discounts in using GCP resources in their research project through a 3 year commitment (started in 2019) NYU made in GCP. The NYU network connects with GCP via Partner Interconnect using [Internet2 Cloud Connect (I2CC)][internet2-cc] service.
-
 ## Why Work with the NYU Research Cloud Team to Deploy Your Research Project on GCP?
 
 NYU researchers who work with the Research Cloud team to deploy projects on GCP may benefit from the following:
 -   Discounted rates, lower GCP project cost:  Through NYU's participation in the Internet2 Net+ agreement, as well as the 3-year commitment NYU made to using GCP, GCP projects enjoy discounted rates, lowering the cost of the project. The exact discounts depend on the GCP service used in the research project and can vary between 5% and 25%. Free data egress is usually included.
 -   GCP Expertise and project setup: The NYU research cloud team can work closely with researchers to Identity and Access Management, groups access, establish billing, etc.
--   GCP Support cases: Given proper permissions the NYU Research Cloud team can open support cases on behalf of the researchers or directly discuss GCP project issues with GCP experts
+-   GCP Support cases: Given proper permissions the NYU Research Cloud team can open support cases on behalf of the researchers or directly discuss GCP project issues with GCP experts. The NYU Research Cloud team can also speak directly with Google to request higher quotas and unlock private previews to cutting edge technology.
 -   Cost monitoring, billing alerts, and spending reports: The Research Cloud team has access to additional tools that can provide cost monitoring, switch between billing options and provide spending reports.
 -   Research project funding options: The NYU research cloud team can help with providing invoices, internal fund transfers, establishing GCP Billing ids, etc. that can enable NYU researchers to pay for GCP services.
 
@@ -27,8 +25,10 @@ NYU researchers who work with the Research Cloud team to deploy projects on GCP 
 There are a number of ways you can get started with using GCP in research projects:
 -   To start using GCP resources in a research project, request a consultation with the Research Cloud team (via email research-cloud-support@nyu.edu). The Research Cloud team can advise on ways to set up your research project, available discounts, etc.
 -   If a project involves Data Science and Machine Learning, consult with the DS3 team before starting your project on GCP.
-:::tip
-Creating a GCP project using your NYU account (NetID@nyu.edu) will place the project under the nyu.edu organization, an environment managed by the NYU Research Cloud team. However, your project doesn't automatically qualify for the price discounts and benefits that NYU has negotiated with GCP.
+:::warning
+Only projects created by NYU Research Cloud team team are centrally managed and have access to NYU discounts and technical support. These projects use NYU's shared billing accounts, which include negotiated discounts as well as budgets and spend tracking. The are also protected by our considerable security tools.
+
+Personal projects created yourself using your NYU email (`NetID@nyu.edu`, placed in the `NYU-GCP-Personal-Projects` folder) are **not supported** by RTS, do not qualify for NYU discounts, and must be billed using a personal billing account with a credit card. Official NYU work should **NEVER** be in the `NYU-GCP-Personal-Projects` folder.
 :::
 :::warning
 For non-NYU work on GCP, please use your personal, non-NYU, Google email when creating GCP projects.
