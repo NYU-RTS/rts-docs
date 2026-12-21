@@ -50,3 +50,15 @@ Please consider options below and explore other options which may exist for your
 -   GCP seed grant through NYU HPC
 -   Departmental funds
 -   Apply using this form [GCP project request form](https://docs.google.com/forms/d/e/1FAIpQLSfyIxlsqBXtYlVgE8j_MZ1030HKdkTPWphXwwBUM5g6Lhi44w/viewform)
+
+## Chargebacks and Prepaid Budgets
+
+To provide predictable spending and prevent unexpected overruns while keeping researchers in a centrally supported environment, NYU uses a **managed prepaid chargeback model** for GCP projects (see the [NYU GCP Chargeback Policy](https://docs.google.com/document/d/1gnh2JjRhKoDevPyzX3RbJrP_FLX0l2JwXJqM1CChbvk/edit?tab=t.0#heading=h.dtl6j3gmmj1c)).
+
+### Why NYU Uses a Prepaid Chargeback Model
+
+-   **Immediate cost savings:** Managed projects automatically receive NYU's negotiated GCP service discounts (15%) and waived data egress fees, which standalone personal or ad-hoc projects do not receive.
+-   **Institutional commitment alignment:** Consolidating spend under NYU's central organization counts toward the university's enterprise GCP commitment, preserving favorable institutional pricing for the research community.
+-   **Proactive budget guardrails:** Annual prepayment via a grant or departmental chartfield (aligned with the September 1 – August 31 fiscal cycle) pairs with automated spend alerts and hard budget caps so a single runaway job cannot unexpectedly deplete grant funds or leave year-end deficits after a grant closes.
+-   **Unused funds and flexibility:** Budgets can be adjusted mid-year if research needs grow, and unused funds can be returned before the end of the fiscal year.
+-   **Security, compliance, and dedicated support:** Projects under the NYU organization benefit from centralized IAM, baseline security and compliance tooling, and direct technical support and vendor escalation from NYU RTS.
